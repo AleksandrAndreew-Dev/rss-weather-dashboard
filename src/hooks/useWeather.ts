@@ -1,27 +1,25 @@
 import { useEffect, useState } from 'react';
 
-import type { Units, WeatherState } from '../types/types';
-import { fetchWeatherByCity } from '../api/weather';
-export function useWeather(city: string, units: Units): WeatherState {
+import type { SearchQuery, WeatherState } from '../types/types';
+import { getCityCoords, getWeatherData } from '../api/weather';
+export default function useWeather(request: SearchQuery | null): WeatherState {
   const [state, setState] = useState<WeatherState>({ status: 'idle' });
 
   useEffect(() => {
+    if (!request) return;
     const controller = new AbortController();
     const { signal } = controller;
     const fetchWeather = async () => {
-      if (!city || city.trim().length === 0) {
-        setState((prev) => ({ ...prev, status: 'idle' }));
-        return;
-      }
-
       try {
+        const city = await getCityCoords(request.city, signal);
         setState((prev) => ({ ...prev, status: 'loading' }));
-        const data = await fetchWeatherByCity(city, units, signal);
+        const current = await getWeatherData(city.latitude, city.longitude, request.units, signal);
         setState((prev) => ({
           ...prev,
           status: 'success',
           data: {
-            ...data,
+            tempC: current.temperature_2m,
+            code: current.weather_code,
             fetchedAt: Date.now(),
           },
         }));
@@ -39,6 +37,6 @@ export function useWeather(city: string, units: Units): WeatherState {
 
     fetchWeather();
     return () => controller.abort();
-  }, [city, units]);
+  }, [request]);
   return state;
 }

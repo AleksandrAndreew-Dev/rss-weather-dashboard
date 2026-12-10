@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import SearchBar from './components/SearchBar';
-import type { Units } from './types/types';
+import type { Units, SearchQuery } from './types/types';
+import useWeather from './hooks/useWeather';
 export function App() {
   const [query, setQuery] = useState('');
   const [units, setUnits] = useState<Units>('metric');
-  const [loading, setLoading] = useState(false);
-
+  const [request, setRequest] = useState<SearchQuery | null>(null);
+  const weather = useWeather(request);
   function handleQueryChange(city: string) {
     setQuery(city);
   }
@@ -13,7 +14,9 @@ export function App() {
     setUnits(newUnits);
   }
   function handleSearch() {
-    setLoading(true);
+    const city = query.trim();
+    if (city.length === 0) return;
+    return setRequest({ city, units, id: Date.now() });
   }
 
   return (
@@ -26,7 +29,7 @@ export function App() {
           onQueryChange={handleQueryChange}
           onUnitsChange={handleUnitsChange}
           onSearch={handleSearch}
-          loading={loading}
+          loading={weather.status === 'loading'}
         ></SearchBar>
       </main>
       <section className="results-container">

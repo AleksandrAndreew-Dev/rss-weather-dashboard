@@ -1,6 +1,21 @@
 export type Units = 'metric' | 'imperial';
 export type Status = 'idle' | 'loading' | 'success' | 'error';
 
+export interface SearchQuery {
+  city: string;
+  units: Units;
+  id: number;
+}
+export interface GeocodingResponse {
+  results?: GeocodingResults;
+}
+export interface GeocodingResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+export type GeocodingResults = GeocodingResult[];
+
 export interface SearchBarProps {
   query: string;
   units: Units;
@@ -21,9 +36,12 @@ export interface WeatherData {
   code: number;
   fetchedAt: number;
 }
-export interface CurrentWeather {
+export type CurrentWeather = {
   temperature_2m: number;
-  weathercode: number;
+  weather_code: number;
+};
+export interface WeatherResponse {
+  current: CurrentWeather;
 }
 
 export interface SavedLocation {

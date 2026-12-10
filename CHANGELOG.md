@@ -50,3 +50,37 @@
 - **Decision & justification:** Option B — fetch only on Submit, one hook reused for search and per-item refetch, no code duplication.
 - **Concepts explained:** useEffect dependencies, manual trigger vs auto-fetch, TZ requirement "On submit".
 - **TODO:** Update `useWeather` with manual trigger, connect to `App`, show loading/error/result.
+
+## 2026-12-10 — Feature 3: manual trigger mechanism (request object)
+
+- **Did:** Chose how the manual "fetch on Submit" trigger (decided earlier today) is implemented inside `useWeather`, while keeping requests in `useEffect`.
+- **Options considered:**
+  - A) A request object in state — `{ city, units, id }` — created only in the submit handler; the effect depends on it.
+  - B) Two "submitted" values — `submittedCity` / `submittedUnits`; the effect depends on them.
+  - C) No `useEffect` for search — async call directly in `onSubmit`, `AbortController` in a `useRef`.
+  - Criteria: repeated Submit with unchanged city/units must refetch (TZ Feature 3 "On submit, fetch…"); a units change without Submit must not fetch (TZ Feature 2 "the chosen units apply to this search"); the same mechanism must serve per-item **refetch** in Feature 4; requests must run through `useEffect` (TZ Feature 6); no duplicate requests / no races.
+- **Decision & justification:** Option A — a request object created only on Submit. `useEffect` reacts to a changed dependency reference, not to an event: a new object means a new request, so repeated Search and Feature 4 refetch both fire, while typing and switching units leave the object untouched and trigger nothing. Option C was rejected because Feature 6 requires weather requests to run through `useEffect`; Option B was rejected because identical values do not re-run the effect.
+- **Concepts explained:** Effect dependencies are compared with `Object.is` (objects — by reference), so a new object with the same contents still re-runs the effect; the object must be created **only** in the submit handler, otherwise a new reference on every render causes an infinite fetch loop; the `id`/nonce field makes "this is a new request" explicit and is what changes on a Feature 4 refetch of unchanged coordinates.
+- **TODO:** Rework `useWeather` to accept the request object (typed, no `any`); move `status: 'loading'` after successful geocoding (per the 2026-12-09 decision); store `request` in `App` state and create it in `handleSearch`; drop App's own stuck `loading`; then decide where `WeatherCard` gets its data.
+
+## 2026-12-10 — Feature 3: split the API layer so the hook orchestrates the fetch chain
+
+- **Did:** Decided how the geocoding → forecast chain is structured, so that `loading` can be set _after_ geocoding (per the 2026-12-09 decision) and so that Feature 4 refetch can skip geocoding.
+- **Options considered:**
+  - A) Split `api/weather.ts` into two functions (city → coordinates, coordinates → weather); `useWeather` calls them in order and sets `loading` between the steps.
+  - B) Keep the monolithic `fetchWeatherByCity` and set `loading` before it — i.e. cancel the 2026-12-09 decision.
+  - C) Keep the monolith but pass an `onGeocoded` callback into it.
+  - Criteria: where the request-chain logic lives (hook as state orchestrator vs api layer); Feature 4 — `SavedLocation` already stores `latitude`/`longitude`, so refetch must not geocode again; testability (mocking two small functions vs one big one, plus `renderHook`); readability of a callback inside the api layer.
+- **Decision & justification:** Option A — split the api into two functions. A saved location already has coordinates, so sending it through geocoding again is pointless; refetch will call only the weather function. The callback variant was rejected as more complex, so no callback.
+- **Concepts explained:** `loading` is per-fetch-path: on the search path it starts after geocoding (status stays `idle` while geocoding, so no spinner for a non-existent city), while on the refetch path there is no geocoding and the request goes straight for data; in Feature 4 `status` is per-item, so each saved location has its own local loading, not one shared for the list.
+- **TODO:** Add `WeatherRequest` and Open-Meteo response interfaces to `types.ts` (removes implicit `any` from `response.json()`); split `api/weather.ts` into `getCityCoords` and `fetchWeather`, both returning parsed data and throwing on failure; rework `useWeather(request)`; verify with `pnpm lint` and `tsc --noEmit`.
+
+## 2026-12-10 — Feature 3 implemented: request-object trigger, split API, App wiring
+
+- **Did:** Implemented Feature 3 per the logged decisions: `useWeather(SearchQuery | null)` with the effect keyed on the request object (created only on Submit, `id: Date.now()`); `api/weather.ts` split into `getCityCoords` and `getWeatherData`, both returning parsed typed data and throwing on failure; the hook orchestrates geocoding → `loading` (after geocoding, per the 2026-12-09 decision) → forecast, one `AbortController` for both calls, stale responses ignored via `signal.aborted` in `catch`; `App` trims the input, skips empty searches, and passes `weather.status === 'loading'` to `SearchBar` (the stuck local `loading` state removed).
+- **Options considered:** `id` source — counter in state vs `Date.now()`. Criteria: uniqueness per click, simplicity.
+- **Decision & justification:** `id: Date.now()` — simple and unique per click; two clicks within one millisecond are impossible for a human.
+- **Concepts explained:** rules of hooks — hook calls must be unconditional and in the same order every render, so `if (!request) return;` lives inside the effect callback, not before the hooks; race handling — a stale (aborted) request must never write state, not even an error, or it clobbers the fresh request; falsy-zero pitfall — `!0` is `true`, so 0 °C and `weather_code` 0 (clear sky) must be checked with `=== undefined`, not truthiness; `as` casts silence the compiler — the cast type must mirror the real response shape (envelope vs payload, optional `results`), or the lie becomes a runtime `undefined`; Open-Meteo echoes the requested variable name (`weathercode` vs `weather_code`), so URL, interface and reading must match letter-for-letter; trimming unused `hourly`/`daily` params cut the forecast payload from ~4.6 KB to ~0.4 KB; units are not passed to geocoding (coordinates do not depend on temperature scale) and are not stored in `WeatherData` (the requester already knows them — App state now, `SavedLocation.units` in Feature 4).
+- **TODO:** decision point #2 — where `WeatherCard` gets its data (props from App vs the hook inside the card); Feature 3 unit tests; WeatherCard rendering of loading/error/result.
+
+**2026-12-10 — Note:** `CHANGELOG.md` was edited directly by the student (decision entries pasted manually, not through the AI-maintained record).

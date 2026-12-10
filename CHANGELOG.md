@@ -42,3 +42,11 @@
 - **Decision & justification:** Errors — single `catch`, one place to write `state.error`; Loading — after geocoding, no spinner for a non-existent city; Units — `temperature_unit` in URL, regression protection, API returns values in the requested units.
 - **Concepts explained:** `useEffect` dependencies (only `city`/`units`, not `state`), `set-state-in-effect` (do not call `setState` synchronously outside the fetch lifecycle), `AbortController` cleanup, geocoding → forecast chain with Open-Meteo.
 - **TODO:** Commit existing `types.ts` / `CHANGELOG.md` changes, fix `<p>` → `<div>` in `App.tsx`, implement `useWeather` with 0 lint errors, connect hook to `App`, display result / loading / error.
+
+## 2026-12-10 — Feature 3: fetch trigger on Submit
+
+- **Did:** Decided how `useWeather` should be triggered.
+- **Options considered:** A) auto-fetch on every `city`/`units` change; B) manual trigger on Search button; C) separate fetch in `App`, hook only for Feature 4. Criteria: match TZ "On submit", no duplicate requests, reuse hook for Feature 4 refetch.
+- **Decision & justification:** Option B — fetch only on Submit, one hook reused for search and per-item refetch, no code duplication.
+- **Concepts explained:** useEffect dependencies, manual trigger vs auto-fetch, TZ requirement "On submit".
+- **TODO:** Update `useWeather` with manual trigger, connect to `App`, show loading/error/result.

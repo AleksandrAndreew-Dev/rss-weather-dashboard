@@ -20,16 +20,14 @@ export function App() {
     <>
       <main>
         <h1>RSS Weather Dashboard</h1>
-        <p>
-          <SearchBar
-            query={query}
-            units={units}
-            onQueryChange={handleQueryChange}
-            onUnitsChange={handleUnitsChange}
-            onSearch={handleSearch}
-            loading={loading}
-          ></SearchBar>
-        </p>
+        <SearchBar
+          query={query}
+          units={units}
+          onQueryChange={handleQueryChange}
+          onUnitsChange={handleUnitsChange}
+          onSearch={handleSearch}
+          loading={loading}
+        ></SearchBar>
       </main>
       <section className="results-container">
         <h3>Search Results</h3>

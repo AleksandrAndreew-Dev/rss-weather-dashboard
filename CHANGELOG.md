@@ -84,3 +84,11 @@
 - **TODO:** decision point #2 — where `WeatherCard` gets its data (props from App vs the hook inside the card); Feature 3 unit tests; WeatherCard rendering of loading/error/result.
 
 **2026-12-10 — Note:** `CHANGELOG.md` was edited directly by the student (decision entries pasted manually, not through the AI-maintained record).
+
+## 2026-12-10 — Feature 3: WeatherCard implemented (props shape, city contract)
+
+- **Did:** Implemented `WeatherCard` per decision point #2: a presentational component with props `weather: WeatherState`, `units`, and optional `city`; renders per `status` (idle → nothing, loading → indicator, success → city/temperature/code/fetched time, error → message); wired into App's results section; App passes `city={request?.city}`.
+- **Options considered:** props as one object vs separate props; `city` required with `?? ''` fallback vs optional `city?: string`. Criteria: test setup simplicity vs contract honesty about "no request yet".
+- **Decision & justification:** one object — easier to assemble in tests; `city?: string` — the contract tells the truth: before the first request no city exists, and `request!.city` would crash on the very first render.
+- **Concepts explained:** a React component receives ONE props argument — JSX attributes are sugar for a single-object call, so separate positional parameters broke the card at runtime (caught by the unit test before the browser); `fetchedAt` is a timestamp number, so `new Date()` is required before formatting; optional props make absence explicit instead of hiding it behind empty strings.
+- **TODO:** Feature 3 unit tests (mock strategy decision), then Feature 4.

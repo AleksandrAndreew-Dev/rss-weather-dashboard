@@ -54,3 +54,9 @@ export interface SavedLocation {
   status: Status;
   error?: string;
 }
+
+export interface WeatherCardProps {
+  weather: WeatherState;
+  units: Units;
+  city?: string;
+}

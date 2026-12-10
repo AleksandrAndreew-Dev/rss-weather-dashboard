@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SearchBar from './components/SearchBar';
+import WeatherCard from './components/WeatherCard';
 import type { Units, SearchQuery } from './types/types';
 import useWeather from './hooks/useWeather';
 export function App() {
@@ -34,6 +35,7 @@ export function App() {
       </main>
       <section className="results-container">
         <h3>Search Results</h3>
+        <WeatherCard city={request?.city} weather={weather} units={units}></WeatherCard>
       </section>
     </>
   );

@@ -92,3 +92,11 @@
 - **Decision & justification:** one object — easier to assemble in tests; `city?: string` — the contract tells the truth: before the first request no city exists, and `request!.city` would crash on the very first render.
 - **Concepts explained:** a React component receives ONE props argument — JSX attributes are sugar for a single-object call, so separate positional parameters broke the card at runtime (caught by the unit test before the browser); `fetchedAt` is a timestamp number, so `new Date()` is required before formatting; optional props make absence explicit instead of hiding it behind empty strings.
 - **TODO:** Feature 3 unit tests (mock strategy decision), then Feature 4.
+
+## 2026-12-10 — Test strategy: mock the api module with vi.mock
+
+- **Did:** Chose the network mocking approach for Feature 3 unit tests (TZ decision point: test strategy).
+- **Options considered:** A) `vi.mock` of the api module; B) MSW. Criteria: the network is already isolated behind the api layer (per the api-split decision); what hook tests must verify — status transitions and mapped data, not URLs; setup cost (two lines vs server + handlers).
+- **Decision & justification:** `vi.mock` — simpler: the api layer already isolates the network, and tests should assert behavior (states the user sees), not transport details.
+- **Concepts explained:** `vi.mock` replaces the whole module and is hoisted to the top of the file; MSW intercepts HTTP itself — worth revisiting only if api functions need to be tested through real `fetch`; TZ threshold: tests target user-visible behavior, not implementation details.
+- **TODO:** `useWeather` tests, `WeatherCard` tests, App submit-flow test.

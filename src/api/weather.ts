@@ -28,9 +28,15 @@ export async function getCityCoords(city: string, signal: AbortSignal): Promise<
 }
 
 function checkWeatherData({ current }: WeatherResponse) {
-  if (current.temperature_2m === undefined || current.weather_code === undefined) {
+  if (
+    current === undefined ||
+    current.temperature_2m === undefined ||
+    current.weather_code === undefined
+  ) {
     throw new Error('No weather data found');
   }
+
+  return current;
 }
 export async function getWeatherData(
   latitude: number,
@@ -48,8 +54,7 @@ export async function getWeatherData(
     throw new Error(`Error: ${response.status}`);
   }
   const data = (await response.json()) as WeatherResponse;
-  const { current } = data;
-  checkWeatherData(data);
-  const { temperature_2m, weather_code } = current;
+
+  const { temperature_2m, weather_code } = checkWeatherData(data);
   return { temperature_2m, weather_code };
 }

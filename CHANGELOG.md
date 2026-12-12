@@ -100,3 +100,23 @@
 - **Decision & justification:** `vi.mock` — simpler: the api layer already isolates the network, and tests should assert behavior (states the user sees), not transport details.
 - **Concepts explained:** `vi.mock` replaces the whole module and is hoisted to the top of the file; MSW intercepts HTTP itself — worth revisiting only if api functions need to be tested through real `fetch`; TZ threshold: tests target user-visible behavior, not implementation details.
 - **TODO:** `useWeather` tests, `WeatherCard` tests, App submit-flow test.
+
+## 2026-12-12 — Feature 8: unit tests for the api layer (getCityCoords)
+
+- **Did:** Started unit tests for src/api/weather.ts: repaired the broken draft
+  (syntax), per-test vi.stubGlobal('fetch') with real Response via jsonResponse
+  helper; first green test — getCityCoords happy path returns results[0].
+- **Options considered:** A) vi.stubGlobal('fetch') + real Response; B) MSW;
+  C) thin fetch wrapper in prod code. Criteria: what counts as "behavior" for
+  the api layer (contract: URL, units param, signal, status codes), setup cost,
+  cleanup between tests. Reading: Vitest docs (Mocking API, Mock Functions).
+- **Decision & justification:** A — "simple, without real requests" (student's words).
+- **Concepts explained:** vi.mock replaces whole modules (for their importers),
+  vi.stubGlobal replaces globals (fetch lives on globalThis); Response body is
+  single-read — "Body has already been read" came from waitFor retries; waitFor
+  is for RTL UI polling, plain async → await / .resolves; as-casts silence the
+  compiler (results must be an array — the cast hid it); hand-written JSON
+  strings break — JSON.stringify via the helper; AbortController: controller
+  decides, signal is the wire, abort() in useEffect cleanup, aborted ≠ app error.
+- **Skills used:** /review, /options, /explain, /debug-coach
+- **TODO:** commit.

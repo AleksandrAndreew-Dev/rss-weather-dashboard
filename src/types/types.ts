@@ -41,7 +41,7 @@ export type CurrentWeather = {
   weather_code: number;
 };
 export interface WeatherResponse {
-  current: CurrentWeather;
+  current?: CurrentWeather;
 }
 
 export interface SavedLocation {

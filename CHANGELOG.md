@@ -1,1 +1,129 @@
-# Decision log — Weather Dashboard (Task 1)
+# Decision log
+
+## 2026-12-06 — Working branch created
+
+- **Did:** Created working branch `functional-components_AleksandrAndreew-Dev` from task branch `functional-components` (not from `main`).
+- **Options considered:** Work on `main` vs create dedicated working branch from task branch. Criteria: compliance with TZ ("do not create your working branch from main"), clean history, ability to roll back.
+- **Decision & justification:** Dedicated branch from `functional-components`, because TZ explicitly requires not branching from main and opening PR into the task branch.
+- **Concepts explained:** Task branch vs working branch; PR target is the task branch, not main.
+- **TODO:** None.
+
+## 2026-12-06 — State management for saved locations
+
+- **Did:** Chose state tool for `SavedLocation[]` collection with per-item fetch lifecycle.
+- **Options considered:** `useState` vs `useReducer`. Criteria: complexity of related updates, pure/testable logic (Feature 8), boilerplate.
+- **Decision & justification:** `useState`, because it is simpler to start with and can be refactored to `useReducer` later if update logic becomes hard to manage.
+- **Concepts explained:** `useReducer` recommended when fetch lifecycle is involved; `useState` allowed with justification; per-item status transitions `idle → loading → success/error`.
+- **TODO:** Implement `useState`-based saved locations; revisit `useReducer` if updates become hard to manage.
+
+## 2026-12-06 — Feature 2: component decomposition and state placement
+
+- **Did:** Decided component structure and state placement for Feature 2 (search, units, weather result, saved locations).
+- **Options considered:** Option A — all state in `App`, passed via props to `SearchBar`/`WeatherCard`/`SavedLocations`; Option B — `searchQuery`/`units` inside `SearchBar`; Option C — custom hook for search logic. Criteria: prop drilling depth (App→SearchBar is one level), testability of isolated components, simplicity for this small app, ability to refactor later.
+- **Decision & justification:** Chose the simplified approach with state in `App` passed via props; can refactor to `useReducer` later if updates become hard to manage.
+- **Concepts explained:** controlled components, lifting state up, prop drilling, single responsibility for this app size.
+- **TODO:** Implement `SearchBar`, `WeatherCard`, `SavedLocations`, `ErrorBoundary` stubs; wire them into `App`.
+
+## 2026-12-08 — Feature 3: data fetching via custom hook
+
+- **Did:** Chose state/tool approach for Feature 3 (weather fetch, loading, error).
+- **Options considered:** Option A — fetch logic inside App with useState/useEffect; Option B — separate custom hook `useWeather(city, units)`. Criteria: encapsulation, reusability for Feature 4 refetch, testability with renderHook, fewer raw useEffects in components.
+- **Decision & justification:** useWeather hook because custom hook allows isolated testing, can be reused for Feature 4 refetch, and does not depend on App state.
+- **Concepts explained:** fetch lifecycle states (idle → loading → success/error), AbortController for cleanup, custom hook benefits.
+- **TODO:** Implement useWeather hook, integrate into App, display loading/error/result.
+
+## 2026-12-09 — Feature 3: useWeather implementation decisions
+
+- **Did:** Recorded three implementation decisions for the `useWeather` custom hook before writing code.
+- **Options considered:**
+  - Errors: Option A — `throw` inside the effect with a single `catch` writing to `state.error`; Option B — catch at each fetch step and write to `state.error` without `throw`. Criteria: one place to record errors vs scattered error handling, testability, code simplicity.
+  - Loading: Option A — set `status: 'loading'` immediately at effect start; Option B — set loading only after successful geocoding. Criteria: user sees spinner for invalid city, testability of status transitions.
+  - Units: Option A — pass `temperature_unit` to Open-Meteo forecast API URL; Option B — request metric always and convert °C→°F locally. Criteria: regression protection, who controls units (API vs client), test approach.
+- **Decision & justification:** Errors — single `catch`, one place to write `state.error`; Loading — after geocoding, no spinner for a non-existent city; Units — `temperature_unit` in URL, regression protection, API returns values in the requested units.
+- **Concepts explained:** `useEffect` dependencies (only `city`/`units`, not `state`), `set-state-in-effect` (do not call `setState` synchronously outside the fetch lifecycle), `AbortController` cleanup, geocoding → forecast chain with Open-Meteo.
+- **TODO:** Commit existing `types.ts` / `CHANGELOG.md` changes, fix `<p>` → `<div>` in `App.tsx`, implement `useWeather` with 0 lint errors, connect hook to `App`, display result / loading / error.
+
+## 2026-12-10 — Feature 3: fetch trigger on Submit
+
+- **Did:** Decided how `useWeather` should be triggered.
+- **Options considered:** A) auto-fetch on every `city`/`units` change; B) manual trigger on Search button; C) separate fetch in `App`, hook only for Feature 4. Criteria: match TZ "On submit", no duplicate requests, reuse hook for Feature 4 refetch.
+- **Decision & justification:** Option B — fetch only on Submit, one hook reused for search and per-item refetch, no code duplication.
+- **Concepts explained:** useEffect dependencies, manual trigger vs auto-fetch, TZ requirement "On submit".
+- **TODO:** Update `useWeather` with manual trigger, connect to `App`, show loading/error/result.
+
+## 2026-12-10 — Feature 3: manual trigger mechanism (request object)
+
+- **Did:** Chose how the manual "fetch on Submit" trigger (decided earlier today) is implemented inside `useWeather`, while keeping requests in `useEffect`.
+- **Options considered:**
+  - A) A request object in state — `{ city, units, id }` — created only in the submit handler; the effect depends on it.
+  - B) Two "submitted" values — `submittedCity` / `submittedUnits`; the effect depends on them.
+  - C) No `useEffect` for search — async call directly in `onSubmit`, `AbortController` in a `useRef`.
+  - Criteria: repeated Submit with unchanged city/units must refetch (TZ Feature 3 "On submit, fetch…"); a units change without Submit must not fetch (TZ Feature 2 "the chosen units apply to this search"); the same mechanism must serve per-item **refetch** in Feature 4; requests must run through `useEffect` (TZ Feature 6); no duplicate requests / no races.
+- **Decision & justification:** Option A — a request object created only on Submit. `useEffect` reacts to a changed dependency reference, not to an event: a new object means a new request, so repeated Search and Feature 4 refetch both fire, while typing and switching units leave the object untouched and trigger nothing. Option C was rejected because Feature 6 requires weather requests to run through `useEffect`; Option B was rejected because identical values do not re-run the effect.
+- **Concepts explained:** Effect dependencies are compared with `Object.is` (objects — by reference), so a new object with the same contents still re-runs the effect; the object must be created **only** in the submit handler, otherwise a new reference on every render causes an infinite fetch loop; the `id`/nonce field makes "this is a new request" explicit and is what changes on a Feature 4 refetch of unchanged coordinates.
+- **TODO:** Rework `useWeather` to accept the request object (typed, no `any`); move `status: 'loading'` after successful geocoding (per the 2026-12-09 decision); store `request` in `App` state and create it in `handleSearch`; drop App's own stuck `loading`; then decide where `WeatherCard` gets its data.
+
+## 2026-12-10 — Feature 3: split the API layer so the hook orchestrates the fetch chain
+
+- **Did:** Decided how the geocoding → forecast chain is structured, so that `loading` can be set _after_ geocoding (per the 2026-12-09 decision) and so that Feature 4 refetch can skip geocoding.
+- **Options considered:**
+  - A) Split `api/weather.ts` into two functions (city → coordinates, coordinates → weather); `useWeather` calls them in order and sets `loading` between the steps.
+  - B) Keep the monolithic `fetchWeatherByCity` and set `loading` before it — i.e. cancel the 2026-12-09 decision.
+  - C) Keep the monolith but pass an `onGeocoded` callback into it.
+  - Criteria: where the request-chain logic lives (hook as state orchestrator vs api layer); Feature 4 — `SavedLocation` already stores `latitude`/`longitude`, so refetch must not geocode again; testability (mocking two small functions vs one big one, plus `renderHook`); readability of a callback inside the api layer.
+- **Decision & justification:** Option A — split the api into two functions. A saved location already has coordinates, so sending it through geocoding again is pointless; refetch will call only the weather function. The callback variant was rejected as more complex, so no callback.
+- **Concepts explained:** `loading` is per-fetch-path: on the search path it starts after geocoding (status stays `idle` while geocoding, so no spinner for a non-existent city), while on the refetch path there is no geocoding and the request goes straight for data; in Feature 4 `status` is per-item, so each saved location has its own local loading, not one shared for the list.
+- **TODO:** Add `WeatherRequest` and Open-Meteo response interfaces to `types.ts` (removes implicit `any` from `response.json()`); split `api/weather.ts` into `getCityCoords` and `fetchWeather`, both returning parsed data and throwing on failure; rework `useWeather(request)`; verify with `pnpm lint` and `tsc --noEmit`.
+
+## 2026-12-10 — Feature 3 implemented: request-object trigger, split API, App wiring
+
+- **Did:** Implemented Feature 3 per the logged decisions: `useWeather(SearchQuery | null)` with the effect keyed on the request object (created only on Submit, `id: Date.now()`); `api/weather.ts` split into `getCityCoords` and `getWeatherData`, both returning parsed typed data and throwing on failure; the hook orchestrates geocoding → `loading` (after geocoding, per the 2026-12-09 decision) → forecast, one `AbortController` for both calls, stale responses ignored via `signal.aborted` in `catch`; `App` trims the input, skips empty searches, and passes `weather.status === 'loading'` to `SearchBar` (the stuck local `loading` state removed).
+- **Options considered:** `id` source — counter in state vs `Date.now()`. Criteria: uniqueness per click, simplicity.
+- **Decision & justification:** `id: Date.now()` — simple and unique per click; two clicks within one millisecond are impossible for a human.
+- **Concepts explained:** rules of hooks — hook calls must be unconditional and in the same order every render, so `if (!request) return;` lives inside the effect callback, not before the hooks; race handling — a stale (aborted) request must never write state, not even an error, or it clobbers the fresh request; falsy-zero pitfall — `!0` is `true`, so 0 °C and `weather_code` 0 (clear sky) must be checked with `=== undefined`, not truthiness; `as` casts silence the compiler — the cast type must mirror the real response shape (envelope vs payload, optional `results`), or the lie becomes a runtime `undefined`; Open-Meteo echoes the requested variable name (`weathercode` vs `weather_code`), so URL, interface and reading must match letter-for-letter; trimming unused `hourly`/`daily` params cut the forecast payload from ~4.6 KB to ~0.4 KB; units are not passed to geocoding (coordinates do not depend on temperature scale) and are not stored in `WeatherData` (the requester already knows them — App state now, `SavedLocation.units` in Feature 4).
+- **TODO:** decision point #2 — where `WeatherCard` gets its data (props from App vs the hook inside the card); Feature 3 unit tests; WeatherCard rendering of loading/error/result.
+
+**2026-12-10 — Note:** `CHANGELOG.md` was edited directly by the student (decision entries pasted manually, not through the AI-maintained record).
+
+## 2026-12-10 — Feature 3: WeatherCard implemented (props shape, city contract)
+
+- **Did:** Implemented `WeatherCard` per decision point #2: a presentational component with props `weather: WeatherState`, `units`, and optional `city`; renders per `status` (idle → nothing, loading → indicator, success → city/temperature/code/fetched time, error → message); wired into App's results section; App passes `city={request?.city}`.
+- **Options considered:** props as one object vs separate props; `city` required with `?? ''` fallback vs optional `city?: string`. Criteria: test setup simplicity vs contract honesty about "no request yet".
+- **Decision & justification:** one object — easier to assemble in tests; `city?: string` — the contract tells the truth: before the first request no city exists, and `request!.city` would crash on the very first render.
+- **Concepts explained:** a React component receives ONE props argument — JSX attributes are sugar for a single-object call, so separate positional parameters broke the card at runtime (caught by the unit test before the browser); `fetchedAt` is a timestamp number, so `new Date()` is required before formatting; optional props make absence explicit instead of hiding it behind empty strings.
+- **TODO:** Feature 3 unit tests (mock strategy decision), then Feature 4.
+
+## 2026-12-10 — Test strategy: mock the api module with vi.mock
+
+- **Did:** Chose the network mocking approach for Feature 3 unit tests (TZ decision point: test strategy).
+- **Options considered:** A) `vi.mock` of the api module; B) MSW. Criteria: the network is already isolated behind the api layer (per the api-split decision); what hook tests must verify — status transitions and mapped data, not URLs; setup cost (two lines vs server + handlers).
+- **Decision & justification:** `vi.mock` — simpler: the api layer already isolates the network, and tests should assert behavior (states the user sees), not transport details.
+- **Concepts explained:** `vi.mock` replaces the whole module and is hoisted to the top of the file; MSW intercepts HTTP itself — worth revisiting only if api functions need to be tested through real `fetch`; TZ threshold: tests target user-visible behavior, not implementation details.
+- **TODO:** `useWeather` tests, `WeatherCard` tests, App submit-flow test.
+
+## 2026-12-12 — Feature 8: unit tests for the api layer (getCityCoords)
+
+- **Did:** Started unit tests for src/api/weather.ts: repaired the broken draft
+  (syntax), per-test vi.stubGlobal('fetch') with real Response via jsonResponse
+  helper; first green test — getCityCoords happy path returns results[0].
+- **Options considered:** A) vi.stubGlobal('fetch') + real Response; B) MSW;
+  C) thin fetch wrapper in prod code. Criteria: what counts as "behavior" for
+  the api layer (contract: URL, units param, signal, status codes), setup cost,
+  cleanup between tests. Reading: Vitest docs (Mocking API, Mock Functions).
+- **Decision & justification:** A — "simple, without real requests" (student's words).
+- **Concepts explained:** vi.mock replaces whole modules (for their importers),
+  vi.stubGlobal replaces globals (fetch lives on globalThis); Response body is
+  single-read — "Body has already been read" came from waitFor retries; waitFor
+  is for RTL UI polling, plain async → await / .resolves; as-casts silence the
+  compiler (results must be an array — the cast hid it); hand-written JSON
+  strings break — JSON.stringify via the helper; AbortController: controller
+  decides, signal is the wire, abort() in useEffect cleanup, aborted ≠ app error.
+- **Skills used:** /review, /options, /explain, /debug-coach
+- **TODO:** commit.
+
+**2026-12-12 — Note:** Working branch turned out to be rooted at the template
+"Initial commit" (main root), not at the task branch `functional-components`
+(orphan histories — no merge-base, GitHub could not create the PR). The 13
+commits were replayed onto `origin/functional-components` via rebase
+(duplicate empty commit dropped), full test suite green, branch force-pushed
+with --force-with-lease.

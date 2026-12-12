@@ -120,3 +120,10 @@
   decides, signal is the wire, abort() in useEffect cleanup, aborted ≠ app error.
 - **Skills used:** /review, /options, /explain, /debug-coach
 - **TODO:** commit.
+
+**2026-12-12 — Note:** Working branch turned out to be rooted at the template
+"Initial commit" (main root), not at the task branch `functional-components`
+(orphan histories — no merge-base, GitHub could not create the PR). The 13
+commits were replayed onto `origin/functional-components` via rebase
+(duplicate empty commit dropped), full test suite green, branch force-pushed
+with --force-with-lease.

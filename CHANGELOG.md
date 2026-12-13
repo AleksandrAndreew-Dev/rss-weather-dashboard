@@ -127,3 +127,19 @@
 commits were replayed onto `origin/functional-components` via rebase
 (duplicate empty commit dropped), full test suite green, branch force-pushed
 with --force-with-lease.
+
+## 2026-12-12 — Deployment to GitHub Pages via Actions
+
+- **Did:** Chose the deployment approach for the task's "deploy the app" requirement.
+- **Options considered:** A) GitHub Actions workflow (build + actions/deploy-pages on push);
+  B) manual publish of `dist` to a `gh-pages` branch. Criteria: auto-update after push vs
+  manual redeploy ceremony; repo artifacts (workflow file vs artifacts branch); risk of a
+  stale demo before review. Reading: Vite Static Deploy guide (GitHub Pages section),
+  GitHub Pages docs.
+- **Decision & justification:** A — "the workflow builds, checks, and deploys automatically, so no manual deployment is needed" (student's words).
+  the site redeploys itself on push, no manual build step to forget.
+- **Concepts explained:** GitHub project pages serve from a subpath (`/<repo>/`), so Vite
+  needs `base: '/rss-weather-dashboard/'` — otherwise asset URLs 404 and the page is white.
+- **Skills used:** /options
+- **TODO:** base in vite.config.ts → workflow → enable Pages → verify URL → fill PR
+  description (Deployment, Screenshot, Done, Score).

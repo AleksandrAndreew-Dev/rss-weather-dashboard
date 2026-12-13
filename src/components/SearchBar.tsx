@@ -23,7 +23,6 @@ export default function SearchBar({
           value={query}
           type="text"
           onChange={(e) => onQueryChange(e.target.value)}
-
           placeholder="Enter City"
         />
         <select

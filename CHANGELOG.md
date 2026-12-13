@@ -137,9 +137,7 @@ with --force-with-lease.
   stale demo before review. Reading: Vite Static Deploy guide (GitHub Pages section),
   GitHub Pages docs.
 - **Decision & justification:** A — "the workflow builds, checks, and deploys automatically, so no manual deployment is needed" (student's words).
-  the site redeploys itself on push, no manual build step to forget.
 - **Concepts explained:** GitHub project pages serve from a subpath (`/<repo>/`), so Vite
   needs `base: '/rss-weather-dashboard/'` — otherwise asset URLs 404 and the page is white.
 - **Skills used:** /options
-- **TODO:** base in vite.config.ts → workflow → enable Pages → verify URL → fill PR
-  description (Deployment, Screenshot, Done, Score).
+- **TODO:** fill PR description (Deployment ✓ link, Screenshot, Done, Score); App submit-flow test.

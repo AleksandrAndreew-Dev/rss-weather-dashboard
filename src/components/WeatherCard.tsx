@@ -1,20 +1,21 @@
-import type { WeatherCardProps } from '../types/types';
-export default function WeatherCard({ weather, city, units }: WeatherCardProps) {
+import type { WeatherDisplay } from '../types/types';
+import Spinner from './Spinner';
+export default function WeatherCard(display: WeatherDisplay) {
   return (
     <article>
-      {weather.status === 'loading' && <p>Loading...</p>}
-      {weather.status === 'error' && <p>Error: {weather.error}</p>}
-      {weather.status === 'success' && (
+      {display.refreshing && <Spinner />}
+      {display.data && (
         <>
-          <h2>{city}</h2>
+          <h2>{display.name}</h2>
           <p>
-            {weather.data?.tempC}
-            {units === 'imperial' ? '°F' : '°C'}
+            {display.data.tempC}
+            {display.units === 'imperial' ? '°F' : '°C'}
           </p>
-          <p>{weather.data?.code}</p>
-          <p>{weather.data?.fetchedAt && new Date(weather.data?.fetchedAt).toLocaleString()}</p>
+          <p>{display.data.code}</p>
+          <p>{new Date(display.data.fetchedAt).toLocaleString()}</p>
         </>
       )}
+      {display.error && <p>{display.error}</p>}
     </article>
   );
 }

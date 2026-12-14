@@ -35,7 +35,13 @@ export function App() {
       </main>
       <section className="results-container">
         <h3>Search Results</h3>
-        <WeatherCard city={request?.city} weather={weather} units={units}></WeatherCard>
+        <WeatherCard
+          name={request?.city}
+          data={weather.data}
+          units={units}
+          refreshing={weather.status === 'loading'}
+          error={weather.error}
+        ></WeatherCard>
       </section>
     </>
   );

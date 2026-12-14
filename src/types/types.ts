@@ -96,3 +96,11 @@ export interface RefetchError {
 }
 
 export type Action = Add | Remove | RefetchStart | RefetchSuccess | RefetchError;
+
+export interface WeatherDisplay {
+  name?: string;
+  units: Units;
+  data?: WeatherData;
+  refreshing: boolean;
+  error?: string;
+}

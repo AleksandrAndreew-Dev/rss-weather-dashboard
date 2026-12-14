@@ -245,3 +245,30 @@ record).
 - **Concepts explained:** runtime fields (`status`, `error`) describe a fetch in flight right now and are not true after a reload, while cached weather is durable data; anything inside the persisted object survives a reload — the whole array is serialized, so "survival" never discriminates the id options; `JSON.parse` throws at load time on invalid input, and a reusable hook that throws on corrupt storage pushes its job onto every consumer; StrictMode in dev mounts every component twice, so one-time values belong in the pure state initializer while effects synchronize with the outside world; the functional form of the setter (`setLocations(prev => reduce(prev, action))`) keeps two dispatches in one tick from reading the same render-time snapshot.
 - **Skills used:** /options, /log-decision
 - **TODO:** open checkpoint at the persistence step — where read-side normalization of restored items (status `success`, drop the stored `error`) lives, given the hook is generic and cannot know about `SavedLocation`. Then slice 1: reducer `add` → update-if-exists (+ test), coords in `useWeather` (A1), `SavedLocationCard` + `SavedLocations`, App wiring add/remove, `useLocalStorage`, tests green.
+
+## 2026-12-15 — Submission: final state + known bug documented (not fixed)
+
+- **Did:** Closed the task at the deadline: recorded the final feature state and the known open
+  bug instead of fixing it. Submission proceeds as-is.
+- **Final state:** Features 1–3 done and unit-tested; Feature 8 partially covered — 33 tests
+  green (api, `useWeather` incl. the `WeatherRequest` union, `WeatherCard` display model,
+  SearchBar, App submit flow, locationsReducer), oxlint clean; Feature 4 partially implemented
+  (`locationsReducer` + tests, `useWeather` on the `search | refetch` union, `WeatherCard` on
+  `WeatherDisplay`) — saved-list UI, `useLocalStorage` (F5) and Error Boundary (F7) not built.
+- **Known bug (documented, not fixed):** after a successful search (Minsk) a following failed
+  search (dfdfd) renders the stale result and the new error together — "City: dfdfd not found"
+  under the Minsk card; reverse order leaves a stale error under a fresh card. Minor related
+  issue: the °C/°F suffix comes from the current selector, not from the fetched request's units.
+- **Options considered (for the fix):** A) cleanup inside `useWeather`; B) cleanup in the App →
+  `WeatherDisplay` adapter keyed on `status`; C) `WeatherCard` resolves the conflict itself.
+  Criteria: what `status` says about neighboring fields; where "impossible states" work best;
+  not breaking cache-first refetch (12.14); testability. Reading: `docs/hooks.md` → Basic Hooks.
+- **Decision & justification:** Deferred by student — deadline is today, the fix does not make
+  it into the submission; bug documented, app submitted as-is. Revisit after review feedback.
+- **Concepts explained:** a deferred decision is recorded with attribution, not silently dropped;
+  the log records the symptom now — cause and chosen fix land with the fix itself.
+- **Decision points status at submission:** state tool — decided (12.14); test strategy — decided
+  (12.10); custom-hook boundary — designed (D2, 12.15), hook not implemented; Error Boundary —
+  unresolved (not the student's call — F7 not reached); stale-state cleanup — deferred (above).
+- **TODO:** post-deadline: the deferred fix + behavior tests; F4 saved-list UI; `useLocalStorage`;
+  Error Boundary.

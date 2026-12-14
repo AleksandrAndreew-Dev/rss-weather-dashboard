@@ -208,3 +208,11 @@ record).
 - **Decision & justification:** the watcher — "the more correct option; the price is
   the dispatch landing one render later" (one owner, mount covered automatically, no
   double dispatch by design).
+
+## 2026-12-14 — Feature 4: useWeather reworked onto the WeatherRequest union
+
+- **Did:** Reworked `useWeather` to accept `WeatherRequest | null` (discriminated union `search | refetch`, decided 2026-12-14). The effect branches on `request.type`: the search path geocodes first, then sets `loading` — no spinner for an unknown city (per the 2026-12-09 decision); the refetch path sets `loading` immediately and goes straight to `getWeatherData` with stored coordinates (per the 2026-12-10 api-split decision). Branches produce only `coords`; one shared `getWeatherData` call, one success block, one `catch` with the `signal.aborted` guard — the duplication price removed at the hook level too. Added two tests: refetch → success with `getCityCoords` never called and `getWeatherData` invoked with stored coords, units and an `AbortSignal`; geocoding-in-flight → status stays `idle` and weather is never requested. Api module mocked via `vi.mock` per the 2026-12-10 test-strategy decision.
+- **Options considered:** for the oxlint max-lines warning (59 > 50): A) collapse shared success path; B) extract helpers (counter drops, duplication stays); C) split into two hooks (disproportionate).
+- **Decision & justification:** A — collapse the duplication into one shared tail (student's pick; justification not provided, owed).
+- **Concepts explained:** type narrowing after `request.type === 'search'` makes "coordinates provided but the hook geocodes anyway" a compile error; `loading` timing is per-path (search: after geocoding; refetch: immediately, because the watcher dispatches `refetchStart` on `idle → loading`); a stale aborted request must never write state, not even an error; `vitest` transpiles without type-checking — `tsc` and `vitest` protect different things and both must pass.
+- **TODO:** optional second refetch test (refetch → `loading` visible immediately) still unanswered; next: saved-location card + list, `useLocalStorage` (Feature 5), watching-effect bridge.

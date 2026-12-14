@@ -71,3 +71,28 @@ export interface Refetch {
 }
 
 export type WeatherRequest = SearchQuery | Refetch;
+
+export interface Add {
+  type: 'add';
+  location: SavedLocation;
+}
+export interface Remove {
+  type: 'remove';
+  id: string;
+}
+export interface RefetchStart {
+  type: 'refetchStart';
+  id: string;
+}
+export interface RefetchSuccess {
+  type: 'refetchSuccess';
+  id: string;
+  weather: WeatherData;
+}
+export interface RefetchError {
+  type: 'refetchError';
+  id: string;
+  error: string;
+}
+
+export type Action = Add | Remove | RefetchStart | RefetchSuccess | RefetchError;

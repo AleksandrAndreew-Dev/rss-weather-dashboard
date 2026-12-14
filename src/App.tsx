@@ -17,7 +17,7 @@ export function App() {
   function handleSearch() {
     const city = query.trim();
     if (city.length === 0) return;
-    return setRequest({ city, units, id: Date.now() });
+    return setRequest({ city, units, type: 'search', id: Date.now() });
   }
 
   return (

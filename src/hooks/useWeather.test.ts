@@ -25,7 +25,7 @@ const WEATHER_NY = {
   temperature_2m: 25,
   weather_code: 800,
 };
-const REQUEST_NY: SearchQuery = { city: 'New York', units: 'metric', id: 1 };
+const REQUEST_NY: SearchQuery = { city: 'New York', units: 'metric', id: 1, type: 'search' };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -75,7 +75,7 @@ describe('useWeather on error path', () => {
     const { result, rerender } = renderWeatherHook();
 
     mockedGetCityCoords.mockRejectedValue(new Error('City: badCity not found'));
-    rerender({ request: { city: 'badCity', units: 'metric', id: 1 } });
+    rerender({ request: { city: 'badCity', units: 'metric', id: 1, type: 'search' } });
     await waitFor(() => {
       expect(result.current.status).toBe('error');
       expect(result.current.error).toContain('badCity');

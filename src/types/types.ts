@@ -5,6 +5,7 @@ export interface SearchQuery {
   city: string;
   units: Units;
   id: number;
+  type: 'search';
 }
 export interface GeocodingResponse {
   results?: GeocodingResults;
@@ -60,3 +61,13 @@ export interface WeatherCardProps {
   units: Units;
   city?: string;
 }
+
+export interface Refetch {
+  type: 'refetch';
+  latitude: number;
+  longitude: number;
+  units: Units;
+  id: number;
+}
+
+export type WeatherRequest = SearchQuery | Refetch;

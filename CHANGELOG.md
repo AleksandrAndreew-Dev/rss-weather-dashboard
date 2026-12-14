@@ -141,3 +141,51 @@ with --force-with-lease.
   needs `base: '/rss-weather-dashboard/'` — otherwise asset URLs 404 and the page is white.
 - **Skills used:** /options
 - **TODO:** fill PR description (Deployment ✓ link, Screenshot, Done, Score); App submit-flow test.
+
+## 2026-12-14 — Feature 4: design decisions before coding
+
+- **Did:** Settled the whole Feature 4 design up front — how per-item refetch works,
+  which tool owns the collection state, where hook instances live, where the UI reads
+  its data, who dispatches what and when, and the shape of the `useWeather` API.
+  No code yet.
+- **Options considered:** refetch — A) each saved card fetches on its own, B) one effect
+  in `App` driven by a request object that carries the item id, C) reuse `useWeather`
+  and let it skip geocoding. Topology: a single shared refetch instance for the whole
+  list vs one instance per card. Bridge: the hook takes `onSuccess`/`onError` callbacks
+  vs the card watches the hook's state with a second effect. Signature: a boolean flag
+  next to optional coordinates vs a discriminated union of request kinds. What we
+  weighed: Feature 6 (requests go through `useEffect` with proper cleanup), keeping the
+  search card and refetches from clobbering each other, the reducer as the single source
+  of truth, who dispatches at t0/t1/t2, making impossible states unrepresentable at
+  compile time, and unit-testability (Feature 8). Reading: `docs/hooks.md` (`useState`,
+  `useEffect`, `useReducer`, Custom Hooks), TS Handbook on discriminated unions.
+- **Decision & justification** (student's reasoning, lightly paraphrased):
+  - **C, with one `useWeather` instance per card** — refetches stay independent and
+    can't overwrite each other's state; each card runs its own `AbortController`.
+  - **`useReducer` for the collection** (replacing the `useState` call from 2026-12-06) —
+    with `useState` the same find-by-id-and-update logic would be copy-pasted across all
+    ~5 update paths; with a reducer it's five action types and one pure function that's
+    easy to unit-test on its own.
+  - **Cache-first rendering** — show the cached weather right away and refresh in the
+    background: temperature comes from reducer props, the spinner from the card's own
+    hook state.
+  - **Refresh on mount** — "nobody needs stale weather"; accepted cost: every page load
+    fires N parallel requests.
+  - **Bridge (b): a watching effect** — a callback handed to the hook would be a
+    brand-new object on every render; instead the card watches the status transitions
+    (`idle → loading → success/error`) and dispatches on each one.
+  - **t0:** the card's own button handler dispatches `refetchStart`.
+  - **`useWeather` takes a discriminated union (`search` / `refetch`)** — the compiler
+    then rules out the impossible state "coordinates are provided, but the hook
+    geocodes anyway".
+- **Concepts explained:** hook state belongs to each call site, it's never shared; a
+  hook's private state and the reducer are two separate homes, so something has to carry
+  results across; a button only ever sees t0 — success and error happen later, where the
+  response lands; a state value sticks around across renders, so a watcher effect has to
+  guard its transitions; callback identity vs effect deps — the `Object.is` lesson from
+  2026-12-10, applied again.
+- **Skills used:** /options, /explain, /log-decision
+- **TODO:** draft the reducer (5 actions) as a pure function and unit-test it
+  (Feature 8); decide who dispatches `refetchStart` on mount (there's no button then);
+  build `useLocalStorage` (Feature 5); add the saved-location card and list, wire them
+  into `App`; test the card, the hook and the bridge; keep coverage at ≥80% statements.

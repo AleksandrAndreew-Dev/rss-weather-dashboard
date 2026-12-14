@@ -194,3 +194,17 @@ with --force-with-lease.
 2026-12-14 Feature 4 entry was pasted manually (the entry text was pasted unchanged
 ), not through the AI-maintained
 record).
+
+## 2026-12-14 — Feature 4: refetchStart ownership revised
+
+- **Did:** Revised the t0 bullet from today's entry: the card's watching effect is now
+  the single owner of `refetchStart`. It dispatches on the hook's `idle → loading`
+  transition, which covers both click-triggered and mount-triggered fetches; the
+  button's only job is to create a new request object.
+- **Options considered:** the button owning `refetchStart` vs the watching effect as the
+  single owner. Weighed: how many places react to the same transition, whether mount is
+  covered without extra code, how many dispatches fire per click (double-dispatch risk),
+  and whether start/success/error stay symmetric.
+- **Decision & justification:** the watcher — "the more correct option; the price is
+  the dispatch landing one render later" (one owner, mount covered automatically, no
+  double dispatch by design).

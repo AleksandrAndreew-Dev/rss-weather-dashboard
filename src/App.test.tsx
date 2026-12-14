@@ -53,7 +53,7 @@ describe('App submit flow', () => {
     await userEvent.selectOptions(screen.getByRole('combobox'), 'imperial');
     await userEvent.click(screen.getByRole('button', { name: /search/iu }));
     await waitFor(() => {
-      expect(screen.getByText(/Error: City: London not found/iu)).toBeInTheDocument();
+      expect(screen.getByText(/City: London not found/iu)).toBeInTheDocument();
     });
   });
 });

@@ -189,3 +189,8 @@ with --force-with-lease.
   (Feature 8); decide who dispatches `refetchStart` on mount (there's no button then);
   build `useLocalStorage` (Feature 5); add the saved-location card and list, wire them
   into `App`; test the card, the hook and the bridge; keep coverage at ≥80% statements.
+
+**2026-12-14 — Note:** `CHANGELOG.md` was edited directly by the student (the
+2026-12-14 Feature 4 entry was pasted manually (the entry text was pasted unchanged
+), not through the AI-maintained
+record).

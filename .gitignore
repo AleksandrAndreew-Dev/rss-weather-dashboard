@@ -1,6 +1,7 @@
 # Dependencies
 node_modules
-
+.clinerules
+docs/qa.md
 # Build output
 dist
 dist-ssr

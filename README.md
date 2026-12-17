@@ -17,6 +17,7 @@ and an AI coaching harness: you build the app **with an AI assistant coaching yo
 | `queries`               | Task 4 — Data Queries                           |
 | `advanced-hooks`        | Task 5 — Advanced Hooks & Patterns              |
 | `forms`                 | Task 6 — Forms                                  |
+| `performance`           | Task 7 — Performance Optimization               |
 | `nextjs-ssr-ssg`        | Task 8 — Next.js SSR / SSG                      |
 
 On every module branch:
@@ -54,11 +55,31 @@ On every module branch:
 - **Pull requests go into the module branch only — never into `main`.**
 - Don't merge one module's work into another module's branch; each module starts from its own branch.
 
+### Deploy a static module to GitHub Pages
+
+1. In your repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Push your module's working branch. After **CI** succeeds for the push, **Deploy course modules to Pages** publishes the build.
+3. Open the deployment link in the workflow run and use it in your pull request. On a standard project site, the link is
+   `https://<github-account>.github.io/<repository>/<module>/`.
+
+The workflow lives on the default branch and saves each module's latest successful build on the generated
+`pages-builds` branch. Deploying a new module keeps earlier module links live.
+
+For Routing, configure your router for the module's public base path and test a direct visit and reload on a
+nested URL. The workflow serves the routing app through the Pages `404.html` fallback, so these responses
+carry an HTTP 404 status even when the app renders the route.
+
+Deploy the Next.js SSR/SSG module to a host that supports request-time Next.js rendering.
+
 ## Prerequisites
 
 - **Node.js 24** (LTS) — the version CI uses. `.nvmrc` pins it, so `nvm use` / `fnm use` picks it up.
 - **pnpm** — install it once with `corepack enable` or from <https://pnpm.io/installation>. Other package
   managers are blocked (`only-allow pnpm`).
+- **LF line endings** — `.gitattributes` makes Git check files out with LF on every OS, which the
+  formatter expects. If your files were checked out before it was added (e.g. on Windows, where
+  `pnpm format` then flags every file), commit your work and re-checkout once:
+  `git rm --cached -r -q . && git reset --hard`.
 
 ## Quick start
 

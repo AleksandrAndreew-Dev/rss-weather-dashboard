@@ -160,3 +160,30 @@
   `Component:` vs `element:` are equivalent declarations; Link vs programmatic navigation.
 - **TODO:** implement the loader, cards, pagination, the `useNavigation` indicator,
   and the first `fetch` mock in the smoke test.
+
+## 2026-12-18 — Step 3a: list loader (list data driven by the URL)
+
+- **Did:** Added `loaderCharacters` and attached it to the pathless list route (`loader: loaderCharacters`).
+  The loader reads `?page=` from `request.url`, validates it (`validPage` = present, numeric, >= 1) and:
+  on `/` any invalid or missing page throws `redirect('/?page=1')` (URL normalization, TASK.md FAQ "even by
+  default"); on other paths an invalid/missing page silently loads page 1 (so the future detail route is not
+  kicked off its URL); a valid page loads that page. Along the way fixed: an OR/AND bug that caused an
+  infinite redirect loop, NaN leaking into the API as a literal `page=NaN` (masked by the API's lenient 200),
+  `Number(null) === 0` sneaking past an isNaN check, dead conditions, an inverted comparison, and a TS2366
+  missing-return tail — collapsed into the guard-tail shape (guards narrow the cases, one unconditional
+  return).
+- **Options considered:** normalization target `/` vs `/?page=1` (chose `/?page=1`, per the FAQ — logged in
+  the step 3 plan); garbage page on the root: silent page-1 fetch vs redirect (chose redirect).
+- **Decision & justification:** Redirect — "it gives the URL meaning and changes it" (the URL becomes meaningful and always reflects the visible page).
+- **Concepts explained:** the router (not the component) calls the loader and builds `request` from the
+  address bar (student explained back: "the router receives the request and passes it to the loader
+  function"); route pattern `:id` vs a real pathname; `redirect` from a loader — returned or thrown (a
+  thrown Response bypasses the declared return type, which is why tsc stayed green); 200 ≠ correct (a
+  lenient API masks bugs — read your own Network log); truth-table-first debugging; null lives in the
+  string (`page`), NaN in the number (`pagenum`) — never mix the two worlds.
+- **Observed (no decisions yet — error-states step):** `/?page=999` — a valid number beyond the last page:
+  the API answers with an error status → `ApiError` → React Router's default error screen (no route-level
+  error handling yet). `/?page=2.5` — the API cannot place a fractional page; treated as garbage input.
+- **Skills used:** /explain
+- **TODO:** cards + pagination in ListPage (useLoaderData); useNavigation indicator in Layout; first fetch
+  mock in App.test.tsx — the smoke test is currently red because the loader fetches for real in jsdom.

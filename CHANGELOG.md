@@ -1,1 +1,139 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-17 — Router choice: React Router
+
+- **Did:** Chose the router for the SPA catalog (decision #1).
+- **Options considered:** React Router (v8) vs TanStack Router. Criteria: the APIs this task
+  needs (nested layout with Outlet, path params, search params), the data-loading model,
+  learning cost, and how the choice pairs with future state/query libraries. Reading:
+  docs/router.md → Getting Started / API Reference; tanstack.com/router/latest.
+- **Decision & justification:** React Router — battle-tested, with a much larger
+  documentation base, which lowers the entry cost.
+- **Concepts explained:** why a client-side router exists; the three React Router modes
+  (declarative, data, framework — alternatives, not stacked layers); URL as the source of
+  truth.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — Data mode over declarative mode
+
+- **Did:** Chose how data loading works (decision #2).
+- **Options considered:** Declarative mode (components fetch; loading/error state lives in
+  components) vs data mode (createBrowserRouter + loaders; pending state at the route/layout
+  level). Criteria: where loading/error are handled, testability with a mocked network, and
+  whether an app of this size needs loader machinery. Reading: docs/router.md;
+  reactrouter.com → Data Mode (Data Loading, Pending UI, Testing).
+- **Decision & justification:** Data mode, because the app loads data in two places: the
+  list — when `?page`/`?search` change — and the detail — when a card is opened. Loading is
+  moved into the loader, so the component receives the data ready-made. The loading
+  indicator then lives in the layout and covers Feature 4 ("while details load"). In
+  declarative mode every component would fetch on its own — the fetch call plus
+  loading/error/done state — and tests would have to mock all those dependencies.
+- **Concepts explained:** loaders (when they run, what they receive), pending UI via
+  useNavigation, loader testability, where loading logic would be duplicated in declarative
+  mode.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — URL schema: search params for the list + path param for the detail
+
+- **Did:** Chose how page, search and the selected detail are encoded in the URL
+  (decision #3).
+- **Options considered:** (A) all state in search params on a single path; (B) search params
+  for the list state + a separate route with a path param for the detail (rendered beside
+  the list via Outlet); (C) the page number as a path segment. Criteria: shareable links,
+  back/forward behavior, TASK.md Feature 4 ("route with a param"), the FAQ requirement that
+  `?page=` is always present. Reading: docs/router.md → URL values, Hooks; TASK.md FAQ.
+- **Decision & justification:** Option B — each thing gets its own path, and it literally
+  satisfies Feature 4 ("route with a param"). The detail id answers "which thing I look at"
+  → path; page/search answer "how I look at it" → query.
+- **Concepts explained:** URL anatomy (path vs query), dynamic segments, identity vs view
+  state, child routes rendering into the parent's Outlet.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — Testing strategy: balanced split + pragmatic mocking
+
+- **Did:** Chose the unit/E2E division of labor and the network-mocking approach
+  (decision #4).
+- **Options considered:** Unit-heavy / E2E-heavy / balanced split; mocking: global fetch
+  mock / vi.mock of the app's API module / MSW. Criteria: what is testable without a
+  browser, failure precision, run cost, value of duplication, and where the mock boundary
+  sits. Reading: docs/README.md → Vitest / RTL / Playwright.
+- **Decision & justification:** Balanced — unit tests are fast and their failures point to
+  the exact cause; end-to-end tests cover user-visible behavior; duplicating every scenario
+  means double the work and support with no quality gain. Mocking: mock `fetch` where a
+  test needs it, `vi.mock` the API module where needed — no MSW, its setup cost outweighs
+  the benefit at this scale ("simple logic").
+- **Concepts explained:** test levels (speed, isolation, failure localization), the test
+  pyramid, user journeys, the mock boundary.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — E2E structure: page-object helper
+
+- **Did:** Chose how the Playwright specs are organized (decision #5). The journey scope is
+  fixed by TASK.md Feature 9 (paginate, open/close a detail, search, 404).
+- **Options considered:** Page-object helper vs inline selectors. Criteria: shared steps
+  across specs, maintenance cost when markup changes, readability for the reviewer, ease of
+  first authoring. Reading: docs/README.md → Playwright.
+- **Decision & justification:** Page-object helper — a fix lands in one helper (cheaper
+  maintenance when the markup changes), and specs read as scenarios without technical
+  noise.
+- **Concepts explained:** —
+- **TODO:** —
+
+## 2026-12-17 — Step 1: router skeleton
+
+- **Did:** Installed react-router 8.5.4 and built the data-mode skeleton: `createBrowserRouter`
+  with a root Layout (nav + Outlet), a pathless list route hosting the detail beside the list
+  through its own Outlet, and stub pages for the list, detail (`/character/:id`), About, and
+  `*` → 404. `App.tsx` now renders `<RouterProvider>`; the smoke test asserts the list renders
+  at `/` with no detail selected on first load. Fixed a rendering bug found by the smoke test:
+  a pathless layout route renders only when one of its children matches, so the list did not
+  render at `/` — added an index child to make the layout route match on first load.
+- **Decision & justification:** Implementation of logged decisions #1–#3; the fix follows
+  directly from decision #3 (the detail is rendered beside the list, so the list must stay
+  mounted).
+- **TODO:** —
+
+## 2026-12-17 — Cross-check rehearsal for step 1 (coaching note)
+
+- **Did:** Ran a mock cross-check (/defend) over the router skeleton: route matching on
+  /character/15, both Outlets, Link vs plain <a>, and programmatic navigation. The student
+  partially defended the route match (the pathless layout route kept dropping out of the
+  picture) and fully defended the full-reload vs client-side navigation difference.
+- **Concepts explained:** Outlet as an insertion slot (frame-in-frame analogy); config
+  vs runtime rendering; full page reload vs client-side navigation; `useNavigate` as the
+  router-native programmatic navigation; link semantics lost by buttons (href, copy,
+  open-in-new-tab, accessibility).
+- **Skills used:** /defend
+- **TODO:** —
+
+## 2026-12-17 — Step 2: API module for Rick & Morty
+
+- **Did:** Built the API layer: `src/api/character.ts` with `getCharacters(page, name)` and
+  `getCharacter(id)`; types in a separate `src/api/character.types.ts` (single `Character`
+  type with a `CharacterStatus` union, `Info`, `CharacterResponse` carrying `info.pages`
+  for pagination); `src/api/errors.ts` with `ApiError extends Error` carrying an optional
+  `status`. Response shape is enforced at runtime by type guards (`isCharacter`,
+  `isCharacterResponse`) instead of trusting the `any` returned by `response.json()`.
+  Query strings are built with `URLSearchParams`; an empty `name` is sent as-is (verified:
+  the API ignores it and returns the full list). Error contract: `ApiError` = the server
+  answered with an error status (it survives the catch via `instanceof`); any other
+  failure is wrapped in a plain `Error` with `cause`. Both functions were verified
+  empirically by running them through `node --input-type=module` (type stripping).
+- **Options considered:** types inline vs a separate file (chose separate — it's easier to see what lives where and to make changes); one `Character` type vs separate list/detail types (chose one —
+  the API returns full objects everywhere, the screen decides what to render); `status` as
+  a union vs string (chose union — catches typos at compile time); response typing via
+  acknowledged cast / type guard / validation library (chose type guards); error strategy:
+  plain messages vs custom class (chose `ApiError`).
+- **Decision & justification:** The student's own one-liners are quoted in the options;
+  the module-level contract was reasoned out loud: "ApiError means the server answered
+  with an error status; a plain Error means the network and everything else."
+- **Concepts explained:** URL anatomy and encoding (`URLSearchParams`), the
+  `typeof null === 'object'` gotcha, type guards over `unknown`, `import type` and what
+  disappears at runtime, custom error classes, where the route-param string→number
+  conversion belongs, verifying code by running it (node type stripping) instead of
+  trusting a review.
+- **TODO:** —

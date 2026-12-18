@@ -137,3 +137,26 @@
   conversion belongs, verifying code by running it (node type stripping) instead of
   trusting a review.
 - **TODO:** —
+
+## 2026-12-17 — Step 3 plan: list loading + URL-synced pagination
+
+- **Did:** Confirmed the Feature 3 sketch before coding. Consequences drawn from logged
+  decisions: the loader on the list route reads `?page=` from the request URL (missing →
+  page 1) and calls `getCharacters`; `ListPage` renders `useLoaderData()` and fetches
+  nothing itself — "the loader reads `?page=` because it is the one that loads, while
+  ListPage only renders the ready-made data". Pagination buttons are real links
+  (`<Link to="/?page=N">`). URL normalization: when the URL has no `page` param, the app
+  rewrites it to `/?page=1` so the parameter is always visible (TASK.md FAQ: "even by
+  default"). The loading indicator lives in `Layout` via `useNavigation()` (per decision
+  #2).
+- **Options considered:** normalization: (a) missing param = page 1 with a bare `/` URL
+  vs (b) rewrite the URL to `/?page=1` — chose (b), citing the FAQ wording
+  ("we follow the requirements"). Navigation for pagination: `<Link>` vs `useNavigate` —
+  chose Link (navigation to an address, real-link semantics).
+- **Decision & justification:** The loader reads the page because it is the one that
+  loads; pagination is navigation to an address, so it gets real links; the URL is
+  rewritten so the param is "always present" per the FAQ.
+- **Concepts explained:** loaders receive `request` and read search params from it;
+  `Component:` vs `element:` are equivalent declarations; Link vs programmatic navigation.
+- **TODO:** implement the loader, cards, pagination, the `useNavigation` indicator,
+  and the first `fetch` mock in the smoke test.

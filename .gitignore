@@ -1,6 +1,7 @@
 # Dependencies
 node_modules
 .clinerules
+docs/desicions.md
 # Build output
 dist
 dist-ssr

@@ -4,7 +4,7 @@ import { ListPage } from './pages/ListPage';
 import { DetailPage } from './pages/DetailPage';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-
+import { loaderCharacters } from './pages/ListPage';
 /**
  * Data-mode router (CHANGELOG: "Data mode over declarative mode").
  * URL schema (CHANGELOG: "URL schema"):
@@ -24,6 +24,7 @@ export const router = createBrowserRouter([
         // layout route match at "/" (a route without an element renders
         // nothing itself), so the list is visible on first load.
         element: <ListPage />,
+        loader: loaderCharacters,
         children: [{ index: true }, { path: 'character/:id', element: <DetailPage /> }],
       },
       { path: 'about', element: <AboutPage /> },

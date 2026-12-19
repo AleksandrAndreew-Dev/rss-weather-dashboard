@@ -1,1 +1,232 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-17 — Router choice: React Router
+
+- **Did:** Chose the router for the SPA catalog (decision #1).
+- **Options considered:** React Router (v8) vs TanStack Router. Criteria: the APIs this task
+  needs (nested layout with Outlet, path params, search params), the data-loading model,
+  learning cost, and how the choice pairs with future state/query libraries. Reading:
+  docs/router.md → Getting Started / API Reference; tanstack.com/router/latest.
+- **Decision & justification:** React Router — battle-tested, with a much larger
+  documentation base, which lowers the entry cost.
+- **Concepts explained:** why a client-side router exists; the three React Router modes
+  (declarative, data, framework — alternatives, not stacked layers); URL as the source of
+  truth.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — Data mode over declarative mode
+
+- **Did:** Chose how data loading works (decision #2).
+- **Options considered:** Declarative mode (components fetch; loading/error state lives in
+  components) vs data mode (createBrowserRouter + loaders; pending state at the route/layout
+  level). Criteria: where loading/error are handled, testability with a mocked network, and
+  whether an app of this size needs loader machinery. Reading: docs/router.md;
+  reactrouter.com → Data Mode (Data Loading, Pending UI, Testing).
+- **Decision & justification:** Data mode, because the app loads data in two places: the
+  list — when `?page`/`?search` change — and the detail — when a card is opened. Loading is
+  moved into the loader, so the component receives the data ready-made. The loading
+  indicator then lives in the layout and covers Feature 4 ("while details load"). In
+  declarative mode every component would fetch on its own — the fetch call plus
+  loading/error/done state — and tests would have to mock all those dependencies.
+- **Concepts explained:** loaders (when they run, what they receive), pending UI via
+  useNavigation, loader testability, where loading logic would be duplicated in declarative
+  mode.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — URL schema: search params for the list + path param for the detail
+
+- **Did:** Chose how page, search and the selected detail are encoded in the URL
+  (decision #3).
+- **Options considered:** (A) all state in search params on a single path; (B) search params
+  for the list state + a separate route with a path param for the detail (rendered beside
+  the list via Outlet); (C) the page number as a path segment. Criteria: shareable links,
+  back/forward behavior, TASK.md Feature 4 ("route with a param"), the FAQ requirement that
+  `?page=` is always present. Reading: docs/router.md → URL values, Hooks; TASK.md FAQ.
+- **Decision & justification:** Option B — each thing gets its own path, and it literally
+  satisfies Feature 4 ("route with a param"). The detail id answers "which thing I look at"
+  → path; page/search answer "how I look at it" → query.
+- **Concepts explained:** URL anatomy (path vs query), dynamic segments, identity vs view
+  state, child routes rendering into the parent's Outlet.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — Testing strategy: balanced split + pragmatic mocking
+
+- **Did:** Chose the unit/E2E division of labor and the network-mocking approach
+  (decision #4).
+- **Options considered:** Unit-heavy / E2E-heavy / balanced split; mocking: global fetch
+  mock / vi.mock of the app's API module / MSW. Criteria: what is testable without a
+  browser, failure precision, run cost, value of duplication, and where the mock boundary
+  sits. Reading: docs/README.md → Vitest / RTL / Playwright.
+- **Decision & justification:** Balanced — unit tests are fast and their failures point to
+  the exact cause; end-to-end tests cover user-visible behavior; duplicating every scenario
+  means double the work and support with no quality gain. Mocking: mock `fetch` where a
+  test needs it, `vi.mock` the API module where needed — no MSW, its setup cost outweighs
+  the benefit at this scale ("simple logic").
+- **Concepts explained:** test levels (speed, isolation, failure localization), the test
+  pyramid, user journeys, the mock boundary.
+- **Skills used:** /explain
+- **TODO:** —
+
+## 2026-12-17 — E2E structure: page-object helper
+
+- **Did:** Chose how the Playwright specs are organized (decision #5). The journey scope is
+  fixed by TASK.md Feature 9 (paginate, open/close a detail, search, 404).
+- **Options considered:** Page-object helper vs inline selectors. Criteria: shared steps
+  across specs, maintenance cost when markup changes, readability for the reviewer, ease of
+  first authoring. Reading: docs/README.md → Playwright.
+- **Decision & justification:** Page-object helper — a fix lands in one helper (cheaper
+  maintenance when the markup changes), and specs read as scenarios without technical
+  noise.
+- **Concepts explained:** —
+- **TODO:** —
+
+## 2026-12-17 — Step 1: router skeleton
+
+- **Did:** Installed react-router 8.5.4 and built the data-mode skeleton: `createBrowserRouter`
+  with a root Layout (nav + Outlet), a pathless list route hosting the detail beside the list
+  through its own Outlet, and stub pages for the list, detail (`/character/:id`), About, and
+  `*` → 404. `App.tsx` now renders `<RouterProvider>`; the smoke test asserts the list renders
+  at `/` with no detail selected on first load. Fixed a rendering bug found by the smoke test:
+  a pathless layout route renders only when one of its children matches, so the list did not
+  render at `/` — added an index child to make the layout route match on first load.
+- **Decision & justification:** Implementation of logged decisions #1–#3; the fix follows
+  directly from decision #3 (the detail is rendered beside the list, so the list must stay
+  mounted).
+- **TODO:** —
+
+## 2026-12-17 — Cross-check rehearsal for step 1 (coaching note)
+
+- **Did:** Ran a mock cross-check (/defend) over the router skeleton: route matching on
+  /character/15, both Outlets, Link vs plain <a>, and programmatic navigation. The student
+  partially defended the route match (the pathless layout route kept dropping out of the
+  picture) and fully defended the full-reload vs client-side navigation difference.
+- **Concepts explained:** Outlet as an insertion slot (frame-in-frame analogy); config
+  vs runtime rendering; full page reload vs client-side navigation; `useNavigate` as the
+  router-native programmatic navigation; link semantics lost by buttons (href, copy,
+  open-in-new-tab, accessibility).
+- **Skills used:** /defend
+- **TODO:** —
+
+## 2026-12-17 — Step 2: API module for Rick & Morty
+
+- **Did:** Built the API layer: `src/api/character.ts` with `getCharacters(page, name)` and
+  `getCharacter(id)`; types in a separate `src/api/character.types.ts` (single `Character`
+  type with a `CharacterStatus` union, `Info`, `CharacterResponse` carrying `info.pages`
+  for pagination); `src/api/errors.ts` with `ApiError extends Error` carrying an optional
+  `status`. Response shape is enforced at runtime by type guards (`isCharacter`,
+  `isCharacterResponse`) instead of trusting the `any` returned by `response.json()`.
+  Query strings are built with `URLSearchParams`; an empty `name` is sent as-is (verified:
+  the API ignores it and returns the full list). Error contract: `ApiError` = the server
+  answered with an error status (it survives the catch via `instanceof`); any other
+  failure is wrapped in a plain `Error` with `cause`. Both functions were verified
+  empirically by running them through `node --input-type=module` (type stripping).
+- **Options considered:** types inline vs a separate file (chose separate — it's easier to see what lives where and to make changes); one `Character` type vs separate list/detail types (chose one —
+  the API returns full objects everywhere, the screen decides what to render); `status` as
+  a union vs string (chose union — catches typos at compile time); response typing via
+  acknowledged cast / type guard / validation library (chose type guards); error strategy:
+  plain messages vs custom class (chose `ApiError`).
+- **Decision & justification:** The student's own one-liners are quoted in the options;
+  the module-level contract was reasoned out loud: "ApiError means the server answered
+  with an error status; a plain Error means the network and everything else."
+- **Concepts explained:** URL anatomy and encoding (`URLSearchParams`), the
+  `typeof null === 'object'` gotcha, type guards over `unknown`, `import type` and what
+  disappears at runtime, custom error classes, where the route-param string→number
+  conversion belongs, verifying code by running it (node type stripping) instead of
+  trusting a review.
+- **TODO:** —
+
+## 2026-12-17 — Step 3 plan: list loading + URL-synced pagination
+
+- **Did:** Confirmed the Feature 3 sketch before coding. Consequences drawn from logged
+  decisions: the loader on the list route reads `?page=` from the request URL (missing →
+  page 1) and calls `getCharacters`; `ListPage` renders `useLoaderData()` and fetches
+  nothing itself — "the loader reads `?page=` because it is the one that loads, while
+  ListPage only renders the ready-made data". Pagination buttons are real links
+  (`<Link to="/?page=N">`). URL normalization: when the URL has no `page` param, the app
+  rewrites it to `/?page=1` so the parameter is always visible (TASK.md FAQ: "even by
+  default"). The loading indicator lives in `Layout` via `useNavigation()` (per decision
+  #2).
+- **Options considered:** normalization: (a) missing param = page 1 with a bare `/` URL
+  vs (b) rewrite the URL to `/?page=1` — chose (b), citing the FAQ wording
+  ("we follow the requirements"). Navigation for pagination: `<Link>` vs `useNavigate` —
+  chose Link (navigation to an address, real-link semantics).
+- **Decision & justification:** The loader reads the page because it is the one that
+  loads; pagination is navigation to an address, so it gets real links; the URL is
+  rewritten so the param is "always present" per the FAQ.
+- **Concepts explained:** loaders receive `request` and read search params from it;
+  `Component:` vs `element:` are equivalent declarations; Link vs programmatic navigation.
+- **TODO:** implement the loader, cards, pagination, the `useNavigation` indicator,
+  and the first `fetch` mock in the smoke test.
+
+## 2026-12-18 — Step 3a: list loader (list data driven by the URL)
+
+- **Did:** Added `loaderCharacters` and attached it to the pathless list route (`loader: loaderCharacters`).
+  The loader reads `?page=` from `request.url`, validates it (`validPage` = present, numeric, >= 1) and:
+  on `/` any invalid or missing page throws `redirect('/?page=1')` (URL normalization, TASK.md FAQ "even by
+  default"); on other paths an invalid/missing page silently loads page 1 (so the future detail route is not
+  kicked off its URL); a valid page loads that page. Along the way fixed: an OR/AND bug that caused an
+  infinite redirect loop, NaN leaking into the API as a literal `page=NaN` (masked by the API's lenient 200),
+  `Number(null) === 0` sneaking past an isNaN check, dead conditions, an inverted comparison, and a TS2366
+  missing-return tail — collapsed into the guard-tail shape (guards narrow the cases, one unconditional
+  return).
+- **Options considered:** normalization target `/` vs `/?page=1` (chose `/?page=1`, per the FAQ — logged in
+  the step 3 plan); garbage page on the root: silent page-1 fetch vs redirect (chose redirect).
+- **Decision & justification:** Redirect — "it gives the URL meaning and changes it" (the URL becomes meaningful and always reflects the visible page).
+- **Concepts explained:** the router (not the component) calls the loader and builds `request` from the
+  address bar (student explained back: "the router receives the request and passes it to the loader
+  function"); route pattern `:id` vs a real pathname; `redirect` from a loader — returned or thrown (a
+  thrown Response bypasses the declared return type, which is why tsc stayed green); 200 ≠ correct (a
+  lenient API masks bugs — read your own Network log); truth-table-first debugging; null lives in the
+  string (`page`), NaN in the number (`pagenum`) — never mix the two worlds.
+- **Observed (no decisions yet — error-states step):** `/?page=999` — a valid number beyond the last page:
+  the API answers with an error status → `ApiError` → React Router's default error screen (no route-level
+  error handling yet). `/?page=2.5` — the API cannot place a fractional page; treated as garbage input.
+- **Skills used:** /explain
+- **TODO:** cards + pagination in ListPage (useLoaderData); useNavigation indicator in Layout; first fetch
+  mock in App.test.tsx — the smoke test is currently red because the loader fetches for real in jsdom.
+
+## 2026-12-19 — Step 3b decision: fetch-mock strategy
+
+- **Options considered:** Once-queue vs default answer (mockResolvedValue/mockImplementation).
+  Criteria: behavior on an unexpected extra fetch call — fail loudly vs survive silently;
+  call-count asserts are orthogonal (mock.calls recorded either way). Mechanics verified
+  empirically: exhausted Once queue with no default → undefined → !response.ok → ApiError.
+- **Decision & justification:** Default answer for screen/router integration tests; assert the
+  call count explicitly only where the number of calls is the actual contract (student's wording).
+- **Concepts explained:** Once queue vs default; exhaustion → undefined → ApiError chain; first
+  load at "/" runs the loader twice (redirect) but fetches once; mock must be Response-like
+  (ok + json()), payload must pass our own type guards.
+- **TODO:** rewrite App.test.tsx (async, findBy*, vi.stubGlobal + afterEach unstub), green pnpm test, /review.
+
+## 2026-12-19 — Step 3b: smoke test green on the mocked network
+
+- **Did:** Implemented the fetch-mock strategy logged above. The smoke test now proves the full
+  chain URL → loader → render: a fresh `vi.fn()` per test returns a Response-like answer
+  (`ok: true` + `json()` whose payload passes `isCharacterResponse`), stubbed with
+  `vi.stubGlobal('fetch', ...)` inside the test; `afterEach(() => vi.unstubAllGlobals())` cleans up.
+  Sync `getByRole` became `await screen.findByRole('heading', ...)` (the DOM is empty until the
+  loader settles); the remaining asserts stay synchronous after the first await. Fixture extracted
+  to `src/test/fakeData/data.ts`, typed `Character[]` via `import type` — fixture drift from the
+  real contract is now a compile error. /review iterations fixed: unused `waitFor` import (lint
+  was red), redundant `async () => await Promise.resolve` wrapper, module-scope mock + stub moved
+  into the test (setup/teardown on the same lifecycle level — otherwise a second test would run
+  against the real fetch), stale smoke-test comment removed. Checks: `pnpm test` green,
+  `pnpm lint` 0 errors, `pnpm format` clean.
+- **Options considered:** (fixture home) keep `src/fakeData/` / test-support zone inside src /
+  inline in the test file / outside src. Criteria: future importers (pagination and detail tests
+  will need the same fixture), coverage accounting (`src/**` is counted; literal data is ~100%
+  covered once imported), reviewer optics, tsconfig/tooling risk when leaving src.
+- **Decision & justification:** Fixture home: `src/test/fakeData/` — "not production, and
+  explicitly for tests" (a named test-support zone reads clearly for a reviewer). Mock + stub live
+  inside the test: a fresh mock per test (logged decision) and setup/teardown on the same
+  lifecycle level.
+- **Concepts explained:** production bundle = import graph from `main.tsx` — a test-only file
+  never ships wherever it lives, so the fixture question is readability + coverage accounting, not
+  shipping; why cleanup lives in `afterEach` (a thrown assert skips trailing code); findBy = getBy
+  - waitFor polling; the test's own stderr confirmed the step-3a trace (redirect to `/?page=1`,
+    loader run #2 fetches page 1).
+- **Skills used:** /review
+- **TODO:** —

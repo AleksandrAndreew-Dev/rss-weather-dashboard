@@ -187,3 +187,46 @@
 - **Skills used:** /explain
 - **TODO:** cards + pagination in ListPage (useLoaderData); useNavigation indicator in Layout; first fetch
   mock in App.test.tsx — the smoke test is currently red because the loader fetches for real in jsdom.
+
+## 2026-12-19 — Step 3b decision: fetch-mock strategy
+
+- **Options considered:** Once-queue vs default answer (mockResolvedValue/mockImplementation).
+  Criteria: behavior on an unexpected extra fetch call — fail loudly vs survive silently;
+  call-count asserts are orthogonal (mock.calls recorded either way). Mechanics verified
+  empirically: exhausted Once queue with no default → undefined → !response.ok → ApiError.
+- **Decision & justification:** Default answer for screen/router integration tests; assert the
+  call count explicitly only where the number of calls is the actual contract (student's wording).
+- **Concepts explained:** Once queue vs default; exhaustion → undefined → ApiError chain; first
+  load at "/" runs the loader twice (redirect) but fetches once; mock must be Response-like
+  (ok + json()), payload must pass our own type guards.
+- **TODO:** rewrite App.test.tsx (async, findBy*, vi.stubGlobal + afterEach unstub), green pnpm test, /review.
+
+## 2026-12-19 — Step 3b: smoke test green on the mocked network
+
+- **Did:** Implemented the fetch-mock strategy logged above. The smoke test now proves the full
+  chain URL → loader → render: a fresh `vi.fn()` per test returns a Response-like answer
+  (`ok: true` + `json()` whose payload passes `isCharacterResponse`), stubbed with
+  `vi.stubGlobal('fetch', ...)` inside the test; `afterEach(() => vi.unstubAllGlobals())` cleans up.
+  Sync `getByRole` became `await screen.findByRole('heading', ...)` (the DOM is empty until the
+  loader settles); the remaining asserts stay synchronous after the first await. Fixture extracted
+  to `src/test/fakeData/data.ts`, typed `Character[]` via `import type` — fixture drift from the
+  real contract is now a compile error. /review iterations fixed: unused `waitFor` import (lint
+  was red), redundant `async () => await Promise.resolve` wrapper, module-scope mock + stub moved
+  into the test (setup/teardown on the same lifecycle level — otherwise a second test would run
+  against the real fetch), stale smoke-test comment removed. Checks: `pnpm test` green,
+  `pnpm lint` 0 errors, `pnpm format` clean.
+- **Options considered:** (fixture home) keep `src/fakeData/` / test-support zone inside src /
+  inline in the test file / outside src. Criteria: future importers (pagination and detail tests
+  will need the same fixture), coverage accounting (`src/**` is counted; literal data is ~100%
+  covered once imported), reviewer optics, tsconfig/tooling risk when leaving src.
+- **Decision & justification:** Fixture home: `src/test/fakeData/` — "not production, and
+  explicitly for tests" (a named test-support zone reads clearly for a reviewer). Mock + stub live
+  inside the test: a fresh mock per test (logged decision) and setup/teardown on the same
+  lifecycle level.
+- **Concepts explained:** production bundle = import graph from `main.tsx` — a test-only file
+  never ships wherever it lives, so the fixture question is readability + coverage accounting, not
+  shipping; why cleanup lives in `afterEach` (a thrown assert skips trailing code); findBy = getBy
+  - waitFor polling; the test's own stderr confirmed the step-3a trace (redirect to `/?page=1`,
+    loader run #2 fetches page 1).
+- **Skills used:** /review
+- **TODO:** —

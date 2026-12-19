@@ -230,3 +230,47 @@
     loader run #2 fetches page 1).
 - **Skills used:** /review
 - **TODO:** —
+
+## 2026-12-19 — Step 3c plan: cards + URL pagination + loading indicator
+
+- **Did:** Confirmed the Feature 3/4 UI plan before coding, on top of logged decisions #2/#3
+  (data mode, URL as the source of truth). Consequences drawn:
+  - `ListPage` reads data via `useLoaderData<typeof loaderCharacters>()` and fetches nothing itself.
+  - The list card shows `name`, `image`, `status` — a glanceable subset; the full view belongs to
+    the detail page (Feature 4).
+  - The current page is read in the component via `useSearchParams()` (`get('page')` returns
+    string-or-null, `Number()` moves it to the numeric world — the URL world is the string world,
+    as in step 3a).
+  - Pagination: arrows + a window of numbers around the current page (the classic
+    `1 … 4 5 6 … 42` shape), computed by a pure function so the window logic is unit-testable
+    (TASK.md Feature 8 requires pagination unit tests). "Back" disabled on page 1, "forward"
+    disabled on the last page. When `info.pages === 1` the pagination block is not rendered.
+  - The loading indicator lives in `Layout` via `useNavigation()`: navigation swaps only the
+    content under the Outlet (ListPage), so an indicator inside ListPage would disappear together
+    with the content; Layout sits higher in the route tree and survives.
+- **Options considered:** (typing) explicit generic `useLoaderData<CharacterResponse>()` —
+  hand-annotated, the compiler trusts it, drift surfaces late at usage/runtime — vs
+  `typeof loaderCharacters` — the type is derived from the loader signature
+  (ReturnType + Awaited), changes together with the loader, compile errors point at the exact
+  places. (page source) parse `useLocation().search` by hand / `useSearchParams()` / infer from
+  `info.prev/next` — criteria: correctness on back/forward, independence from the API response
+  shape, decision #3. (pagination shape) full list 1..pages / window with ellipsis / arrows +
+  "page X of Y" / hybrid — criteria: how much logic the student is ready to write AND unit-test
+  (Feature 8), the need for direct jumps, readability vs code volume.
+- **Decision & justification:** `typeof loaderCharacters` — "we get the check right away, of what
+  should arrive" (student's words). Card — the abbreviated essentials (`name, image, status`;
+  "if too little, we'll add"). Page source — `useSearchParams`, "we get the ready-made one over
+  the current location"; rejecting `info.prev/next` — "it depends on the API, if they change the
+  API". Window pagination — "a pure calculation function is easily covered by unit tests, and
+  jumping to the edges and neighbors is preserved". Single page — "not render the block, return
+  null, to avoid showing extra buttons for one page". Indicator — "rendered via Outlet, only
+  ListPage's content changes" → it lives higher in the route tree (Layout).
+- **Concepts explained:** loader locals die after the return — the component receives only data,
+  so view state is read back from the URL; `typeof` as the bridge between the value world and the
+  type world (value → function type → ReturnType → Awaited); `info.next/prev` are API URLs, not
+  app routes — pagination links target the app's own `?page=N`; `useSearchParams` returns
+  string-or-null; `useNavigation` states (idle/loading/submitting) and why the indicator belongs
+  above the Outlet.
+- **TODO:** implement in order: (1) cards via useLoaderData, (2) windowed pagination as a pure
+  function + Links, (3) the useNavigation indicator in Layout; check each step in the browser;
+  then /review.

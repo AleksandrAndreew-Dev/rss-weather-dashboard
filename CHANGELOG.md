@@ -274,3 +274,34 @@
 - **TODO:** implement in order: (1) cards via useLoaderData, (2) windowed pagination as a pure
   function + Links, (3) the useNavigation indicator in Layout; check each step in the browser;
   then /review.
+
+  ## 2026-12-19 — Step 3c spec: pagination window (pure-function contract)
+
+- **Did:** Specified the pagination window before coding, test cases written first
+  (Given/When/Then). Contract of the pure function: `(current, total)` → ordered items, in a
+  separate module (unit tests import it without rendering React). Rules: `total <= 7` → all pages
+  `1..total` without ellipsis; otherwise a core of `current ± 1`, with edge fill to width 3
+  (`current <= 3` → left block `1..3`; `current >= total - 2` → right block `total-2..total`),
+  edges `1` and `total` always present; between neighbors a and b an ellipsis is inserted when
+  `b - a > 2`, and a middle page is inserted directly when the gap is exactly 2. `current` is
+  clamped into `[1, total]`; invalid `total` (`<= 0`) returns `[]`. Verification round: the first
+  spec draft had unstated edge-fill rules — cases 1 and 4 (the mysterious 3 and 40) did not follow
+  from `current ± 1`; the rule was re-derived until every case followed mechanically, and the
+  missing case `total = 8, current = 4` was added: `[1, 2, 3, 4, 5, '…', 8]`.
+- **Options considered:** output shape — `(number | 'gap')[]` / `{ kind: 'page' | 'gap'; page?: number }[]`
+  / sentinel numbers (magic values); ellipsis condition — `b - a > 1` vs `b - a > 2`; invalid
+  total — silent `[]` vs throw; guarding — clamp inside the pure function vs trusting the loader's
+  normalization.
+- **Decision & justification:** Explicit object shape — "explicit beats magic" (student's words).
+  Ellipsis — `> 2`: "'…' always means at least 2 hidden pages, single gaps are not masked by
+  ellipsis". Invalid total — `[]`: "a data desync should not crash the whole screen with a
+  component error". The function guards its own invariants (clamp) — a pure function can be called
+  from tests or other code bypassing the loader. `total = 1` still returns `[1]`: the function
+  computes, the component decides whether to render the block at all (two layers, two
+  responsibilities).
+- **Concepts explained:** a rule must derive every case mechanically — the first draft failed its
+  own cases 1 and 4; edge fill as the classic pagination gap; a pure function is unit-testable
+  without React (Feature 8); layering: computing vs the decision to render.
+- **TODO:** implement the pure function + rendering (`<nav aria-label>`, current page not a link +
+  `aria-current="page"`, links built via `URLSearchParams`); then the `useNavigation` indicator in
+  `Layout`; then /review.

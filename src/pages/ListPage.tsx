@@ -1,7 +1,9 @@
-import { Outlet, redirect, useLoaderData } from 'react-router';
+import { Outlet, redirect, useLoaderData, useSearchParams } from 'react-router';
 import type { LoaderFunctionArgs } from 'react-router';
 import { getCharacters } from '../api/character';
 import type { CharacterResponse } from '../api/character.types';
+import { Pagination } from '../components/Pagination';
+
 /**
  * Catalog page: renders the list and hosts the detail view beside it through
  * its own <Outlet /> (TASK.md, Feature 4). At "/" the Outlet renders nothing:
@@ -22,6 +24,10 @@ export async function loaderCharacters({
 }
 export function ListPage() {
   const data = useLoaderData<typeof loaderCharacters>();
+  const total = data.info.pages;
+  const [params] = useSearchParams();
+
+  const current = Number(params.get('page'));
 
   return (
     <section>
@@ -38,6 +44,7 @@ export function ListPage() {
           </li>
         ))}
       </ul>
+      {total > 1 && <Pagination current={current} total={total} params={params} />}
       <Outlet />
     </section>
   );

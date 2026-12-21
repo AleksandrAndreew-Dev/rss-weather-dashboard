@@ -577,3 +577,22 @@
 - **Skills used:** /review
 - **TODO:** student's node self-check `createPagination(20, 42)` → two distinct keys; then step 4a
   (detail loader + data in DetailPage).
+
+  ## 2026-12-21 — Deployment: GitHub Pages + SPA fallback strategy
+
+- **Did:** Chose the platform (GitHub Pages — student's call) and the fallback approach for direct
+  visits to nested URLs (TASK.md §5, penalty -20).
+- **Options considered:** A — BrowserRouter + `basename` + GH Pages 404.html fallback (copy index.html
+  → 404.html; GH serves the 404 body _at the requested URL_, assets resolve via `base`, the router sees
+  the real pathname) vs B — `createHashRouter` (no fallback needed at all, URL gains `#`). Criteria:
+  TASK wording ("Configure the SPA fallback to index.html"), URL anatomy vs logged decisions #2/#3,
+  E2E URL shape later, effort under the deadline. Reading: TASK.md §5 + penalties line; react-router
+  docs (basename, HashRouter) via docs/router.md → API Reference.
+- **Decision & justification:** A — the URL keeps the real path (no `#`, per logged decision #3),
+  and the fallback is GitHub Pages' own 404.html mechanism, matching the task wording
+  (student's words, translated from «реальный путь и фолбэк от GitHub Pages»).
+- **Concepts explained:** vite `base` vs router `basename` — asset URLs vs route matching, both needed;
+  GH Pages custom-404 behavior (serves the body at the requested URL — why a plain index.html copy is a
+  working SPA fallback); the live link goes into the PR description.
+- **TODO:** vite `base`; router `basename`; deploy workflow with the 404.html copy; Settings → Pages →
+  Source: GitHub Actions; verify on the live URL; link into the PR description.

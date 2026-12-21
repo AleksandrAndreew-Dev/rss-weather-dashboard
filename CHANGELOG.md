@@ -389,3 +389,45 @@
   that mounts together with its data cannot display "loading", so the indicator must live higher
   (in `Layout`, per decision #2).
 - **TODO:** `useNavigation` indicator in `Layout`; /review over the slice; push.
+
+## 2026-12-21 — Step 3e decisions: loading indicator (pre-code)
+
+- **Did:** Locked the indicator micro-decisions before coding (student's calls). Placement was
+  already settled by decision #2 and the step 3e reasoning (Layout sits above the Outlet and
+  survives the content swap), so this round covered only how the indicator shows.
+- **Options considered:** (mechanism) conditional render vs always-in-DOM hidden by CSS —
+  criteria: layout shift, what an RTL test asserts (absence vs visibility), simplicity.
+  (appearance) text vs CSS spinner vs both — criteria: no component libraries, effort, what
+  the test asserts; noted `src/` has no CSS files yet, so a spinner means introducing the
+  first stylesheet. (state) `state === 'loading'` vs `state !== 'idle'` — criteria:
+  `'submitting'` is unreachable in this task (no forms), readability. (a11y) `role="status"`
+  vs none — criteria: screen-reader announcement while the old list is still on screen
+  (MDN aria-live), cost of one attribute. Position: Layout, above `<Outlet />` (follows from
+  decision #2). (live-region nuance — raised after the first round; the criterion was missing
+  from it, coach's miss) keep the conditionally-rendered `role="status"` element as designed
+  vs an always-present visually hidden status container filled only during loading —
+  criteria: announcement reliability (live regions announce dependably when the container
+  already exists in the DOM before the content change) vs added complexity.
+- **Decision & justification:** Conditional render — the element exists only while loading and
+  is removed once the data has arrived ("keep it as simple as possible", "remove it once the
+  data is loaded"). `state === 'loading'` ("no forms, so loading"). Above the list, inside
+  Layout above the Outlet ("above the list"); accepted consequence: the same indicator will
+  cover the future detail loading (Feature 4), since the detail route is a child of the list
+  route and data-mode loaders revalidate on every navigation. Appearance: text for now — the
+  simplest option, touches no CSS infrastructure. Live-region nuance: keep the simple
+  conditional render ("I choose the simple one" — simplicity); announcement reliability to be
+  verified empirically with the Windows Narrator, revisit if it stays silent. `role="status"`
+  — added by the student's choice; justification owed.
+- **Concepts explained:** `useNavigation` states (idle/loading/submitting) and who flips them —
+  the router does, on starting and finishing loaders (not the component); the old UI stays
+  mounted while the next loader runs (the student's own step 3e finding); the smoke test
+  already demonstrated this cycle from the other side (DOM empty until the loader settled →
+  findByRole). `role="status"` as a pre-baked polite live region (implies aria-live="polite"):
+  a change inside it is announced by the screen reader without focus — same family as the
+  pagination's `aria-current="page"`. Student playback (own words): "loading is controlled by
+  the router".
+- **TODO:** implement in `Layout.tsx` (only this file); browser checks: Network throttling —
+  the indicator appears above the still-visible old list and is gone when the new data renders
+  (and `'loading'` lasts exactly as long as the loader runs); About-link prediction (no loader
+  there — does it flash?); F5 behavior; Narrator (Win+Ctrl+Enter) announcement check. Then
+  /review; push.

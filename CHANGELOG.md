@@ -486,3 +486,28 @@
 - **TODO:** 4a — detail loader + data in `DetailPage`; 4b — card links (copy params);
   4c — close Link; errorElement on both routes; browser checks incl. the Network tab; unit
   test for the detail load; /review; push.
+
+  ## 2026-12-21 — /review over the step-3e slice (coaching note)
+
+- **Did:** Ran /review over the 3e slice (Pagination.tsx, the pagination part of ListPage.tsx,
+  Layout.tsx). Repo hygiene: `docs/desicions.md` (a local Russian scratch doc holding the 3c
+  pagination spec) stays as-is — it is gitignored (.gitignore line 4), never reaches the PR,
+  and its content already lives in the CHANGELOG (the step 3c spec entry).
+- **Findings & dispositions:**
+  1. bug (known, logged): on `/character/:id`, `Number(null) === 0` — no back arrow, the forward
+     arrow targets page 1 while the window highlights 1 as current — lands with step 4a via
+     decision C (redirect normalization); no action now.
+  2. guardrail/a11y: the arrow links' accessible names are "<"/">" — screen readers announce
+     punctuation. Decision: arrows get accessible names stating the action and the destination
+     ("the links need to say what they do — forward/back — and where" — student's words, translated).
+     Nuance noted: numbered page links keep their visible text as the name — an aria-label
+     overriding visible text is an anti-pattern.
+  3. a11y/alt: `alt=""` on the card portrait — kept. "So it is not read out twice" (student's
+     words, translated) — the name already sits in the adjacent h2.
+  4. keys: `key={index}` → `key={item.page}` for page items (accepted); open micro-question: the
+     key for `gap` items (no page identity) — resolved at implementation time.
+  5. ellipsis glyph + the trailing space inside the gap span — deferred to the CSS step
+     ("no time for it now" — student's words); inter-element spacing is CSS's job anyway.
+- **Skills used:** /review
+- **TODO:** the gap key and the arrow-label wording are picked during implementation; findings
+  2 and 4 land as a small fix slice before 4a.

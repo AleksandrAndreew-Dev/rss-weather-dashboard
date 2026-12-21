@@ -305,3 +305,73 @@
 - **TODO:** implement the pure function + rendering (`<nav aria-label>`, current page not a link +
   `aria-current="page"`, links built via `URLSearchParams`); then the `useNavigation` indicator in
   `Layout`; then /review.
+
+  ## 2026-12-21 — Step 3d: pagination window as a pure function
+
+- **Did:** Implemented the step 3c spec as the pure function `createPagination` in
+  `src/utils/createPagination.ts` with 14 unit tests (`createPagination.test.ts`) — no React, no
+  mocks, red-first. Pipeline: guard `total <= 0` → all pages `1..total` for `total <= 7` → clamp
+  `current` into `[1..total]` → sources (edges `1`/`total`, core `current ± 1`, left block `1..3`
+  only when `current <= 3`, right block `total-2..total` only when `current >= total - 2`) →
+  `Set` (dedupe) → `filter` to `[1..total]` → numeric `toSorted((a, b) => a - b)` → neighbor walk
+  building the output (page first, then gap when `b - a > 2`, middle page when `b - a === 2`).
+  Helpers `page()`/`gap()` + the `PaginationItem` discriminated union live in the same module;
+  all checks green: tests 15/15, lint 0/0, oxfmt clean, build clean.
+- **Options considered:** (invariant "pages start at 1") filter to `[1..total]` vs clamp every
+  element; (module home) `src/utils/` vs other zones; (export style) named vs default; (sort)
+  `sort` + comparator on lib ES2022 vs `toSorted` + `lib` bumped to ES2023 — reopened when the
+  project's own oxlint rule demanded a non-mutating sort; (walk builder) `map` vs accumulator +
+  `forEach` — the output is longer than the input (inserts between neighbors), so a 1:1 `map`
+  cannot express it.
+- **Decision & justification:** filter — "более очевидно" (reads as "keep only real pages");
+  `src/utils/` — "вспомогательные функции" (helpers live in utils); named exports — "мы
+  экспортируем не одну функцию"; `toSorted` + lib ES2023 — the lint rule of the project itself
+  requires it, and a one-line `lib` change is the intended way to opt into newer stdlib; the
+  earlier "don't touch config for one method" argument was re-weighed against the linter signal;
+  accumulator — push per item + conditional inserts, `return result`.
+- **Concepts explained:** pipeline layers — dedupe/sort live on the number layer, before wrapping
+  into `page()`/`gap()` (a `Set` of objects dedupes by reference, never by content); conditional
+  sources via `...(cond ? [block] : [])` — spreading an empty array adds nothing; default `sort()`
+  is lexicographic (`[2, 10, 1]` → `[1, 10, 2]`) and mutates in place; tsconfig `lib` is the
+  compiler's API dictionary — types ≠ runtime; vitest/esbuild strips types without checking them,
+  so `pnpm build` (`tsc --noEmit`) is the real type gate — it caught `item[index + 1]` indexing a
+  number; `forEach` returns `undefined` — building a result needs an accumulator; spec conditions
+  must enter the code verbatim (`current <= 3`, not `current >= 3`).
+- **Skills used:** /review
+- **TODO:** three identical `describe('createPagination')` blocks — merge into one or rename by
+  spec rule groups (optional polish, student's call).
+
+## 2026-12-21 — Step 3d: pagination window as a pure function
+
+- **Did:** Implemented the step 3c spec as the pure function `createPagination` in
+  `src/utils/createPagination.ts` with 14 unit tests (`createPagination.test.ts`) — no React, no
+  mocks, red-first. Pipeline: guard `total <= 0` → all pages `1..total` for `total <= 7` → clamp
+  `current` into `[1..total]` → sources (edges `1`/`total`, core `current ± 1`, left block `1..3`
+  only when `current <= 3`, right block `total-2..total` only when `current >= total - 2`) →
+  `Set` (dedupe) → `filter` to `[1..total]` → numeric `toSorted((a, b) => a - b)` → neighbor walk
+  building the output (page first, then gap when `b - a > 2`, middle page when `b - a === 2`).
+  Helpers `page()`/`gap()` + the `PaginationItem` discriminated union live in the same module;
+  all checks green: tests 15/15, lint 0/0, oxfmt clean, build clean.
+- **Options considered:** (invariant "pages start at 1") filter to `[1..total]` vs clamp every
+  element; (module home) `src/utils/` vs other zones; (export style) named vs default; (sort)
+  `sort` + comparator on lib ES2022 vs `toSorted` + `lib` bumped to ES2023 — reopened when the
+  project's own oxlint rule demanded a non-mutating sort; (walk builder) `map` vs accumulator +
+  `forEach` — the output is longer than the input (inserts between neighbors), so a 1:1 `map`
+  cannot express it.
+- **Decision & justification:** filter — "more obvious" (student's words: it reads as "keep only
+  real pages"); `src/utils/` — "helper functions" (helpers live in utils); named exports — "we
+  export more than one function"; `toSorted` + lib ES2023 — the project's own lint rule requires
+  it, and a one-line `lib` change is the intended way to opt into newer stdlib; the earlier
+  "don't touch config for one method" argument was re-weighed against the linter signal;
+  accumulator — push per item + conditional inserts, `return result`.
+- **Concepts explained:** pipeline layers — dedupe/sort live on the number layer, before wrapping
+  into `page()`/`gap()` (a `Set` of objects dedupes by reference, never by content); conditional
+  sources via `...(cond ? [block] : [])` — spreading an empty array adds nothing; default `sort()`
+  is lexicographic (`[2, 10, 1]` → `[1, 10, 2]`) and mutates in place; tsconfig `lib` is the
+  compiler's API dictionary — types ≠ runtime; vitest/esbuild strips types without checking them,
+  so `pnpm build` (`tsc --noEmit`) is the real type gate — it caught `item[index + 1]` indexing a
+  number; `forEach` returns `undefined` — building a result needs an accumulator; spec conditions
+  must enter the code verbatim (`current <= 3`, not `current >= 3`).
+- **Skills used:** /review
+- **TODO:** three identical `describe('createPagination')` blocks — merge into one or rename by
+  spec rule groups (optional polish, student's call).

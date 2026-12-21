@@ -23,6 +23,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    environmentOptions: { jsdom: { url: 'http://localhost:5173/rss-weather-dashboard/' } },
     setupFiles: './vitest.setup.ts',
     css: true,
     // Vitest owns unit/component tests under src/; Playwright owns e2e/ (keep the globs separate).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import createPagination, { gap, page } from './createPagination';
+import { createPagination, gap, page } from './createPagination';
 
 describe('createPagination', () => {
   it('returns first page (`current = 1`, `total = 42`)', () => {

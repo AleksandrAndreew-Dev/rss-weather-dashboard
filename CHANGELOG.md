@@ -547,3 +547,33 @@
 - **TODO:** implement in `Pagination.tsx` (labels + keys); how to express the neighbor invariant
   honestly is resolved at implementation time; checks `pnpm test / lint / format / build`; /review
   over the slice; then step 4a.
+
+## 2026-12-21 — Fix slice: accessible names + item keys in Pagination (final)
+
+- **Did:** Implemented the logged fix-slice decisions and closed all /review findings in `Pagination.tsx`:
+  helper `getPageNumber(item: PaginationItem): number` — throws `expected a page` on the gap variant and
+  returns `item.page` after the throw-induced narrowing; gap key `gap-${getPageNumber(prev)}-${getPageNumber(next)}`
+  (numbers, not objects); page items keyed `item.page`; arrows keep glyphs `<`/`>` with dynamic labels
+  `Go to page ${current ± 1}` — the page number, not the URL; numeric page links lost their `aria-label`;
+  stray `{' '}` in the next arrow's text removed. Gates: tsc silent, tests 15/15, lint 0/0, oxfmt clean.
+- **Options considered:** (narrowing shape) ternary vs helper — a ternary cannot throw (a statement, not an
+  expression), so the loud-failure route requires a helper; helper chosen, consistent with the step-3b
+  fail-loudly principle. (helper condition) `kind === 'gap'` → throw (student's) vs `!== 'page'` → throw —
+  equivalent; the student's form reads clearly.
+- **Decision & justification:** numeric labels removed — "because the link text is the page number"
+  (student's words, translated); a label would override meaningful visible text; arrows keep labels —
+  their glyphs are symbols without text meaning (logged decision B).
+- **Findings resolved along the way (each a caught lesson):** object-as-key — tsc TS2322 while tests stayed
+  15/15 (esbuild strips types without checking; React's duplicate-key complaint is only a warning; the smoke
+  fixture window has at most one gap — green ≠ correct); a label interpolating the URL instead of the number;
+  a missing label on the next arrow; `'< '` raw in JSX children (`<` opens a tag; tsc suggested `&gt;`/`{'>'}`);
+  a hand-inlined `?page=` on the next arrow that silently dropped the params copy (regression vs the link-shape
+  decision, caught on re-review); a stray `{' '}`.
+- **Concepts explained:** narrowing via a kind check plus throw; template literals swallow any type
+  (`${obj}` → `[object Object]`) — a green tsc after a template change is not proof of correctness;
+  Label in Name (WCAG 2.5.3) — the accessible name must contain the visible text.
+- **Note:** the pre-code entry of this slice was committed to the log directly by the student (59c1a63) —
+  recorded for an honest authorship trail.
+- **Skills used:** /review
+- **TODO:** student's node self-check `createPagination(20, 42)` → two distinct keys; then step 4a
+  (detail loader + data in DetailPage).

@@ -431,3 +431,58 @@
   (and `'loading'` lasts exactly as long as the loader runs); About-link prediction (no loader
   there — does it flash?); F5 behavior; Narrator (Win+Ctrl+Enter) announcement check. Then
   /review; push.
+
+## 2026-12-21 — Step 3e: loading indicator in Layout (final)
+
+- **Did:** Implemented above the `<Outlet />` in `Layout.tsx`:
+  `{state === 'loading' && <output>Loading...</output>}`. During implementation an explicit
+  `role="status"` was tried and removed — oxlint (jsx-a11y `no-redundant-roles`) flags an
+  explicit role that duplicates the element's implicit role.
+- **Decision & justification:** Plain `<output>` without ARIA attributes — student's words:
+  "output is already a status live region for screen readers". The element carries the implicit role
+  `status` (a polite live region), so an explicit `role` would be redundant — confirmed by
+  the linter. Closes the "justification owed" from the pre-code entry.
+- **Concepts explained:** implicit roles (HTML-AAM); `status` = live region with implicit
+  `aria-live="polite"` + `aria-atomic="true"`; the `no-redundant-roles` rule; reading a
+  lint error against the actual code (line/col pointed at the removed attribute).
+- **Open (honest):** screen-reader announcement not verified — student opted out of the
+  Narrator run. The conditionally rendered region enters the DOM together with its text,
+  while live regions reliably announce changes to a region that already existed. Revisit:
+  Narrator (Win+Ctrl+Enter), compare first vs repeated navigation. Functional appearance
+  during loading: student reports it works; throttling / About-link / F5 checks not reported.
+- **Skills used:** —
+
+## 2026-12-21 — Step 4 decisions: detail URL state, close control, error UI (pre-code)
+
+- **Did:** Locked the step-4 decisions before coding master-detail (Feature 4).
+- **Options considered:** (?page on the detail path) A: card links copy the current search
+  params, and a bare `/character/:id` keeps a code-level default ("missing = 1", with the
+  current=0 bug fixed in the component); B: bare card links — rejected by the student's own
+  criteria answers (a shared link shows a different screen, F5 does not restore the state);
+  C: links copy the params + a bare entry is redirect-normalized to `?page=1`. Criteria:
+  Feature 3 ("always matches the visible page"), Feature 4 ("URL reflects page + selected
+  item"), FAQ ("even by default"), share/F5/back-forward behavior, and the redirect cost.
+  (close control) `<Link>` to the assembled list address vs `navigate(-1)` — framed by
+  decision #3: close must change the URL (the URL is the source of truth), so the only
+  question was where it leads. (error UI) route-level vs root-level `errorElement` (the root
+  one replaces the whole Layout); reuse `NotFoundPage` vs a dedicated message; one text for
+  all causes vs distinguishing 404 from a network failure.
+- **Decision & justification:** C — "explicitness must always be there" (student's words);
+  the redirect cost was weighed and accepted — a thrown redirect fires before the fetch, so
+  no network call is duplicated (matches the student's own step-3b observation: two loader
+  runs, one fetch). Close — `<Link>`: "a meaningful transition" (student's words) — a known
+  address keeps working after a direct entry, unlike a blind -1. Errors: route-level
+  `errorElement` on both the list and detail routes (the Layout must survive an error),
+  reusing `NotFoundPage` with one text for every cause — "the user doesn't care what the
+  cause is; what matters is whether there is a result or not" (student's words). Accepted
+  consequence: a network failure will also show the "404" wording — a conscious trade for
+  simplicity.
+- **Concepts explained:** URL anatomy (path = what I look at, query = how I look at it);
+  loader runs vs network fetches under a thrown redirect; `errorElement`/`useRouteError` as
+  the data-mode replacement for a classic error boundary (which neither sees loader errors
+  nor is allowed here — function components only); error bubbling: a route-level element
+  renders inside the parent Outlet, a root-level one replaces the Layout.
+- **Skills used:** —
+- **TODO:** 4a — detail loader + data in `DetailPage`; 4b — card links (copy params);
+  4c — close Link; errorElement on both routes; browser checks incl. the Network tab; unit
+  test for the detail load; /review; push.

@@ -511,3 +511,39 @@
 - **Skills used:** /review
 - **TODO:** the gap key and the arrow-label wording are picked during implementation; findings
   2 and 4 land as a small fix slice before 4a.
+
+  ## 2026-12-21 — Fix-slice decisions: arrow accessible names + gap key (pre-code)
+
+- **Did:** Closed the two open micro-decisions from the step-3e /review before the fix slice: the
+  arrows' accessible-name wording and the gap items' key. Page items keep `key={item.page}`
+  (review finding 4, already agreed).
+- **Options considered:** (labels) A "Previous page"/"Next page" — relative, static; B "Go to page N"
+  — absolute, dynamic (N = current ± 1); C expanding the visible text — dropped earlier, glyphs stay +
+  label. Criteria: what the rotor carries (direction vs exact address), rotor duplication (B lists
+  "Go to page 4" right next to the numeric link "4" — same target under two names), dynamic-recompute
+  cost (near zero — the same `current ± 1` already feeds `to`), test contract (static vs page-bound
+  name). Reading: MDN aria-label — intended for elements whose visible content is a symbol without
+  text meaning (the icon-button case; ours: "<"/">"). (gap key) A `gap-${prev}` / B
+  `gap-${prev}-${next}` / C keep index. Criteria: key = identity between re-renders (unique among
+  siblings, stable); react.dev "use a stable ID based on the data"; the list is not static between
+  navigations — `createPagination(1, 42)` → 5 items vs `(4, 42)` → 7 (mid-list insertions), and 4→5
+  patches other pages into the same nodes under index keys; items are stateless, so index's
+  observable harm today is patch/remount churn + focus lingering on a repurposed node.
+- **Decision & justification:** B "Go to page N" — "it shows the exact destination" (student's words,
+  translated). B `gap-${prev}-${next}` — "it describes the gap exactly" (student's words, translated).
+  Accepted consequences, known: the rotor duplication for the label B; gap-span remounts on some
+  transitions for the key B (computed on the 5→6 transition: A keeps the left gap node alive, B
+  remounts both — for a stateless span invisible either way; descriptive clarity won).
+- **Concepts explained:** accessible name computation — the author label takes precedence over
+  content; a label over meaningful visible text is an anti-pattern, over a symbol it is legitimate;
+  key semantics — unique among siblings + stable across renders, index acceptable only for static
+  lists; the gap's identity lives in its neighbors, not in its position (address vs queue position);
+  the gap carries no data of its own (`{ kind: 'gap' }`), so the address must be composed in the
+  render — `.map`'s third parameter gives the array; TS facts: `item.page` inside the gap branch is
+  a compile error (the narrowed type has no `page`), `noUncheckedIndexedAccess` is off so
+  `arr[index ± 1]` types as `PaginationItem` — the "gap never follows a gap" invariant is invisible
+  to the compiler and must be expressed in code.
+- **Skills used:** /options, /log-decision
+- **TODO:** implement in `Pagination.tsx` (labels + keys); how to express the neighbor invariant
+  honestly is resolved at implementation time; checks `pnpm test / lint / format / build`; /review
+  over the slice; then step 4a.

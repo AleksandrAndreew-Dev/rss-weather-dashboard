@@ -361,3 +361,31 @@
 - **TODO:** implement the pagination block per the 3c spec (`<nav aria-label>`, current page not a
   link + `aria-current="page"`, block hidden when `info.pages === 1`); then the `useNavigation`
   indicator in Layout; then /review.
+
+## 2026-12-21 — Step 3e: pagination block rendered in ListPage
+
+- **Did:** Implemented the pagination UI per the 3c spec: `src/components/Pagination.tsx` consumes
+  the pure `createPagination` and renders `<nav aria-label="Pagination">` — arrows as `<Link>`s,
+  shown only when `current > 1` / `current < total` (per the logged 3e decision: don't render);
+  the current page is a non-link `<span aria-current="page">`; other pages are `<Link>`s built by
+  copying the current search params and overwriting `page` (`/?page=2&search=rick` shape — ready
+  for Feature 5). `ListPage` renders the block only when `total > 1` and passes `params` down. The
+  debug line "page X of Y" was removed. Traced the `Number(null) === 0` case: on the future detail
+  path (`/character/:id` — no `page` param, `ListPage` still mounted) `current` would be 0; the
+  clamp inside `createPagination` protects only the window, not the arrow conditions
+  (`current > 1` / `current < total`) nor the `aria-current` match. Deferred to step 4, where the
+  "missing page → 1" default gets its home. Checks: `pnpm test` 15/15, `pnpm lint` 0/0,
+  `pnpm format` clean.
+- **Options considered:** (params source) `Pagination` takes `params` as a prop vs reading
+  `useSearchParams()` itself — criteria: router coupling, testability, who owns URL access.
+  (the "page X of Y" line) keep as a UI element vs remove as a debug leftover.
+- **Decision & justification:** Presentational ("dumb") `Pagination` taking `current`, `total`,
+  `params` from outside — "easier to test" (student's words): the component knows nothing about
+  the router, data comes from outside. Line removed — "the current page is highlighted anyway,
+  the line is redundant".
+- **Concepts explained:** presentational vs container components; `Number(null) === 0` (a missing
+  param is not `NaN` — the same trap as in step 3a) and which consumers of `current` the clamp
+  does not cover; React Router keeps the old UI on screen while the next loader runs — a component
+  that mounts together with its data cannot display "loading", so the indicator must live higher
+  (in `Layout`, per decision #2).
+- **TODO:** `useNavigation` indicator in `Layout`; /review over the slice; push.

@@ -18,10 +18,12 @@ import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/rss-weather-dashboard/',
   plugins: [react()],
   test: {
     globals: true,
     environment: 'jsdom',
+    environmentOptions: { jsdom: { url: 'http://localhost:5173/rss-weather-dashboard/' } },
     setupFiles: './vitest.setup.ts',
     css: true,
     // Vitest owns unit/component tests under src/; Playwright owns e2e/ (keep the globs separate).

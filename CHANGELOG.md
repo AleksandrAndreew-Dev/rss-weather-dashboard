@@ -53,3 +53,32 @@
   array of snapshots for now (normalization `byId` deferred until selector cost is real); next
   decision point before the cart slice code: cart persistence approach (listener middleware /
   `store.subscribe` / custom hook); then router (light), testing strategy, E2E scope.
+
+  ## 2026-12-24 — Cart persistence: RTK listener middleware + preloadedState rehydration
+
+- **Did:** Persistence approach decided — no code written yet. Decided before writing `store.ts` /
+  `cartSlice.ts` because it shapes the store configuration (middleware + preloadedState).
+- **Options considered:** (A) RTK `createListenerMiddleware`; (B) `store.subscribe` in the store
+  infrastructure; (C) custom React hook syncing on mount/effects; (D) `redux-persist` (extra
+  dependency). Criteria: where the sync logic lives (store infrastructure vs React lifecycle) and
+  what is testable in Vitest without rendering; when rehydration happens (before first render vs
+  after mount) and what the user sees; which subset of state is persisted; who handles broken JSON
+  and schema versioning; added dependencies.
+- **Decision & justification:** Option A — `createListenerMiddleware` for saving, `preloadedState`
+  filled by a storage adapter (`loadCartFromStorage()`) for rehydration at store creation. In the
+  student's words: A and B live next to the store and are testable in Vitest without React, unlike a
+  hook tied to the component lifecycle; reading localStorage before the first render is the only way
+  the cart really renders instantly (the snapshot argument), while a mount-based hook could clobber
+  saved data with an empty array; only `items` (+ schema version if needed) are persisted — a UI
+  flag like `isCartOpen` must not survive a reload, or the flyout would reopen itself after F5;
+  broken-JSON parsing and version checks belong in the storage adapter; A ties writes to specific
+  cart actions while B fires on every store update, and A adds no new dependencies.
+- **Concepts explained:** Save-side and load-side of persistence are separate concerns: the
+  middleware (or subscription) handles writes, rehydration happens synchronously at store creation
+  via `preloadedState`. Persisting a subset of a slice by hand. Defensive parsing of untrusted
+  storage (try/catch, schema version).
+- **TODO:** Act mode → Feature 2: `pnpm add @reduxjs/toolkit react-redux`; student writes the
+  storage adapter, `cartSlice.ts`, and `store.ts` (configureStore + listener middleware +
+  preloadedState); AI reviews. Review watchpoints: rehydration must not echo back into a redundant
+  save; pick the exact action-match pattern for the listener. Then: theme via Context (Feature 5),
+  router (light), testing strategy, E2E scope.

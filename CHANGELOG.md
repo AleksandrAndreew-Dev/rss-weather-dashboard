@@ -82,3 +82,68 @@
   preloadedState); AI reviews. Review watchpoints: rehydration must not echo back into a redundant
   save; pick the exact action-match pattern for the listener. Then: theme via Context (Feature 5),
   router (light), testing strategy, E2E scope.
+
+## 2026-12-25 — Defining cart types
+
+- **Did:** Added `CartItem` with the previously chosen product snapshot fields and a `CartState`
+  interface containing `items` and `isCartOpen`.
+- **Options considered:** Preserve the API-shaped snapshot (`id: number`, `title`) or normalize it
+  to app-specific fields (`id: string`, `name`); criteria were consistency with the product model
+  and where any conversion should happen. Reading: `docs/state-management.md` → Redux Toolkit guide.
+- **Decision & justification:** Kept the API-shaped snapshot, matching the previously recorded
+  choice: the student wanted the cart to be autonomous from catalog loading and avoid extra
+  lookups/conversion.
+- **Concepts explained:** `CartItem` describes one stored product and quantity; `CartState` describes
+  the slice. Persist only `items`, not the flyout's open/closed UI state.
+- **TODO:** Implement the cart slice, storage adapter, and store in small steps.
+
+## 2026-12-25 — Decrementing the last cart item
+
+- **Did:** Implemented the decision in `cartSlice.ts`: decrementing an item from quantity 1 removes
+  it from the cart.
+- **Options considered:** Remove the cart position when its quantity reaches 0, or keep it at 1 and
+  require the separate remove action. Criteria: whether zero-quantity rows remain in the cart and
+  how quantity changes relate to explicit removal. Reading: `docs/state-management.md` → Redux
+  Toolkit guide.
+- **Decision & justification:** Remove the position when decrementing from 1 — "a quantity of 0
+  means there is no item, so remove it."
+- **Concepts explained:** A cart item's quantity should not become negative; reaching zero can
+  instead remove that item from the cart.
+- **TODO:** None.
+
+## 2026-12-25 — Grouping the current changes into commits
+
+- **Did:** Chose to split the current uncommitted work into two commits; no files have been staged
+  or committed yet.
+- **Options considered:** One commit for all current changes; two commits (dependencies first, then
+  code and decision log); or wait until store and persistence are complete. Criteria: whether each
+  commit is self-contained, verifiable, and clear in the history.
+- **Decision & justification:** Two commits — "to keep the commit history sequential."
+- **Concepts explained:** A staged change is selected for the next commit; unstaged and untracked
+  changes remain outside it.
+- **TODO:** Review the exact files for each commit, then stage and commit them.
+
+## 2026-12-25 — Naming the cart implementation commit
+
+- **Did:** Chose the subject for the second commit; the commit itself has not been created yet.
+- **Options considered:** `feat: add cart slice and quantity reducers` or
+  `feat: add initial cart state management`. Criteria: match the subject to the actual scope of
+  the files in the commit and avoid overstating unfinished store or persistence work.
+- **Decision & justification:** `feat: add cart slice and quantity reducers` — "it describes the
+  cart slice more precisely."
+- **Concepts explained:** A commit subject should summarize the contents of that commit.
+- **TODO:** Review staged files and create the second commit.
+
+## 2026-12-25 — Separating product fetching from the cart commit
+
+- **Did:** Decided to keep the `useProducts.ts` scaffold out of the cart commit and commit it in a
+  later product-fetching step; staging has not been changed yet.
+- **Options considered:** Include the product-fetching scaffold with the cart slice, or keep it
+  separate until it is implemented and connected. Criteria: completeness and whether the files form
+  one meaningful commit scope.
+- **Decision & justification:** Keep product fetching separate — "commits should be substantive
+  and group changes by meaning."
+- **Concepts explained:** Unstaging a file removes it from the next commit without deleting its
+  working-tree copy.
+- **TODO:** Unstage `src/features/products/useProducts.ts`, review the staged diff, and create the
+  cart commit.

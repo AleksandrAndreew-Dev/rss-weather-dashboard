@@ -147,3 +147,56 @@
   working-tree copy.
 - **TODO:** Unstage `src/features/products/useProducts.ts`, review the staged diff, and create the
   cart commit.
+
+## 2026-12-25 — Choosing the cart persistence listener trigger
+
+- **Did:** Chose to trigger persistence when `cartItems` changes; implementation is still pending.
+- **Options considered:** Listen to an explicit list of cart actions, or compare `cartItems` before
+  and after a dispatched action. Criteria: maintenance when actions are added, excluding changes
+  to `isCartOpen`, and test clarity. Reading: `docs/state-management.md` → Redux Toolkit guide and
+  the RTK listener middleware documentation.
+- **Decision & justification:** Compare `cartItems` — "it seems simpler and more practical because
+  it is not tied to specific actions; adding actions will not require updating multiple places."
+- **Concepts explained:** A listener predicate can compare previous and current state; the listener
+  performs persistence after reducers update state and does not update the cart itself.
+- **TODO:** Implement the state-change predicate and test that cart changes save while `isCartOpen`
+  changes do not.
+
+## 2026-12-25 — Handling invalid cart storage
+
+- **Did:** Decided to surface invalid or malformed persisted cart data as an error and stop store
+  initialization; implementation is still pending.
+- **Options considered:** Report the error and stop initialization while preserving the stored
+  value, or report it, clear the invalid entry, and continue with an empty cart. Criteria: preserving
+  data for diagnosis versus allowing the app to continue.
+- **Decision & justification:** Surface the error and stop initialization — "show the user an error
+  message."
+- **Concepts explained:** A TypeScript type annotation does not validate JSON read from
+  localStorage at runtime.
+- **TODO:** Validate parsed data and surface parsing/schema errors before store initialization.
+
+## 2026-12-25 — Committing the cart storage adapter
+
+- **Did:** Chose to commit the completed cart storage adapter with the related decision-log updates;
+  the commit has not been created yet.
+- **Options considered:** Commit the adapter now as its own step, or wait until it is connected to
+  the store/listener and tested. Criteria: whether the adapter is a meaningful completed step and
+  whether the commit reflects verified behavior.
+- **Decision & justification:** Commit the adapter now — "we completed a step, so commit it."
+- **Concepts explained:** Untracked files are not included in a commit until staged; the separate
+  `useProducts.ts` file remains deferred to the product-fetching step.
+- **TODO:** Stage `cartStorage.ts` and `CHANGELOG.md`, review the staged diff, and create the
+  storage-adapter commit.
+
+## 2026-12-25 — Naming the storage-adapter commit
+
+- **Did:** Chose the subject for the cart storage adapter commit; the commit has not been created
+  yet.
+- **Options considered:** `feat: add cart storage adapter` or
+  `feat: validate persisted cart data`. Criteria: describe the adapter's read/write and validation
+  scope without implying it is already connected to the store.
+- **Decision & justification:** `feat: add cart storage adapter` — "the commit describes what it
+  adds."
+- **Concepts explained:** A commit subject summarizes the changes included in that commit.
+- **TODO:** Run `pnpm lint`, stage `cartStorage.ts` and `CHANGELOG.md`, review the staged diff, and
+  commit.

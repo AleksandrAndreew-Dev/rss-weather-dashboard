@@ -227,11 +227,97 @@
 
 ## 2026-12-26 — Naming the cart store decision-log commit
 
-- **Did:** Chose the subject for a documentation-only commit; the commit has not been created yet.
+- **Did:** Created and pushed the documentation-only commit
+  `dd1ed74 docs: update cart store decision log`.
 - **Options considered:** `docs: update cart store decision log` or
   `docs: sync changelog with cart store commits`. Criteria: describe the `CHANGELOG.md`-only
   scope and the decision records being updated.
 - **Decision & justification:** `docs: update cart store decision log` — "because this commit
   updates the cart store decision log."
 - **Concepts explained:** A `docs:` subject indicates a documentation-only change.
-- **TODO:** Restage the updated `CHANGELOG.md`, review the staged diff, and create the docs commit.
+- **TODO:** None.
+
+## 2026-12-26 — Choosing a router
+
+- **Did:** Selected React Router, installed it, and mounted the app inside `BrowserRouter` with
+  nested `/` and `/cart` routes.
+- **Options considered:** React Router, TanStack Router, or no router. Criteria: what Feature 4
+  means by persistence across navigation, setup cost and prior experience, and fit with the
+  program's library paths. Reading: `docs/router.md` and `docs/TASK.md` → Feature 4.
+- **Decision & justification:** React Router — "it will be simpler."
+- **Concepts explained:** A router changes which page/component is rendered based on navigation;
+  the Redux store can remain above route content so its state persists while routes change.
+- **TODO:** Implement the catalog, cart behavior, and shared cart summary.
+
+## 2026-12-26 — Planning catalog and cart routes
+
+- **Did:** Planned a catalog route at `/` with product cards and a separate cart route at `/cart`;
+  no product-detail route. Both routes now render page components inside the shared layout.
+- **Options considered:** Catalog plus cart, or catalog plus product details plus cart. Criteria:
+  whether a product needs a dedicated detail page and which user journeys the app should support.
+  Reading: `docs/TASK.md` → Features 3–4; `docs/router.md` → Basic Routing and Navigation.
+- **Decision & justification:** Catalog `/` plus cart `/cart` — "the main path for the catalog."
+- **Concepts explained:** A product card in the catalog is not the same as a separate
+  `/products/:id` route.
+- **TODO:** Implement the catalog and cart page behavior.
+
+## 2026-12-26 — Choosing the shared cart summary
+
+- **Did:** Chose a persistent summary in the shared header showing cart count and total, with a
+  link to `/cart`; no flyout panel. Implementation has not started.
+- **Options considered:** A header summary or an opening flyout panel. Criteria: showing count and
+  total on both routes, whether cart contents need to be inspected without navigating, and the
+  interactions required. Reading: `docs/TASK.md` → Feature 4.
+- **Decision & justification:** Header summary — "it is the simplest option."
+- **Concepts explained:** A flyout is an opening panel; a header summary stays visible without
+  open/closed state.
+- **TODO:** Implement the shared summary in the header.
+
+## 2026-12-26 — Keeping isCartOpen in cart state
+
+- **Did:** Chose to keep the existing `isCartOpen` field for now; the selected header summary
+  does not use it.
+- **Options considered:** Keep the field for a possible future flyout, or remove it while no
+  current UI reads it. Criteria: whether open/closed panel behavior is in scope and whether unused
+  state is worth retaining. Reading: `docs/state-management.md` → Redux Toolkit guide.
+- **Decision & justification:** Keep it for now — "it is already there and does not interfere."
+- **Concepts explained:** Feature 4 requires a cart summary with count and total but does not
+  require an open/closed flyout state.
+- **TODO:** Revisit `isCartOpen` if the flyout is not added before final cleanup.
+
+## 2026-12-26 — Choosing a shared route layout
+
+- **Did:** Chose and implemented a parent route with `Outlet` for the shared shop layout. The
+  layout contains navigation and one `main` landmark; the summary is still pending.
+- **Options considered:** A parent layout route with `Outlet`, or keeping the shared header and
+  route switching inside `App`. Criteria: where route configuration lives, how shared UI is
+  reused, and which URL subtree should display the cart summary. Reading: `docs/router.md` →
+  Basic Routing and Navigation and Outlet.
+- **Decision & justification:** Parent route with `Outlet` — "the layout is scoped to a URL
+  subtree, so routes outside it do not automatically render the summary."
+- **Concepts explained:** `Outlet` renders the matched child route within its parent layout.
+- **TODO:** Implement the shared cart summary in the layout.
+
+## 2026-12-26 — Choosing route heading levels
+
+- **Did:** Chose `h2` for the Catalog and Cart headings beneath the shared app-level `h1`.
+- **Options considered:** Use an `h1` on each route with the app name as non-heading text, or keep
+  the shared app title as `h1` and use `h2` for route headings. Criteria: clear heading hierarchy
+  while the shared layout remains visible across routes.
+- **Decision & justification:** Use `h2` for route headings — "it is more logical."
+- **Concepts explained:** Route content changes inside the shared layout, so its `h1` remains
+  visible alongside each route's heading.
+- **TODO:** Replace the starter text in the shared `h1` with the intended shop title.
+
+## 2026-12-26 — Grouping the router setup commits
+
+- **Did:** Chose to split the current route setup into a dependency commit and a route-skeleton
+  commit; neither has been created yet.
+- **Options considered:** One commit containing the dependency and all route files, or two
+  commits separating the React Router dependency from the route skeleton. Criteria: coherent
+  scope and whether each commit can be checked independently.
+- **Decision & justification:** Two commits — "to separate the dependency from the route skeleton."
+- **Concepts explained:** The first commit adds the library; the next uses it to implement routes.
+- **TODO:** Commit `package.json` and `pnpm-lock.yaml` as
+  `chore: add React Router dependency`, then commit route files and this log as
+  `feat: add nested shop routes`. Keep `src/features/products/useProducts.ts` out.

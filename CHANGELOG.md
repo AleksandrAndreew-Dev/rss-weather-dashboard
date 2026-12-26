@@ -177,26 +177,61 @@
 
 ## 2026-12-25 — Committing the cart storage adapter
 
-- **Did:** Chose to commit the completed cart storage adapter with the related decision-log updates;
-  the commit has not been created yet.
+- **Did:** Committed the cart storage adapter with the related decision-log updates as
+  `29dd4d6 feat: add cart storage adapter`.
 - **Options considered:** Commit the adapter now as its own step, or wait until it is connected to
   the store/listener and tested. Criteria: whether the adapter is a meaningful completed step and
   whether the commit reflects verified behavior.
 - **Decision & justification:** Commit the adapter now — "we completed a step, so commit it."
 - **Concepts explained:** Untracked files are not included in a commit until staged; the separate
   `useProducts.ts` file remains deferred to the product-fetching step.
-- **TODO:** Stage `cartStorage.ts` and `CHANGELOG.md`, review the staged diff, and create the
-  storage-adapter commit.
+- **TODO:** None.
 
 ## 2026-12-25 — Naming the storage-adapter commit
 
-- **Did:** Chose the subject for the cart storage adapter commit; the commit has not been created
-  yet.
+- **Did:** Created the cart storage adapter commit with the chosen subject:
+  `29dd4d6 feat: add cart storage adapter`.
 - **Options considered:** `feat: add cart storage adapter` or
   `feat: validate persisted cart data`. Criteria: describe the adapter's read/write and validation
   scope without implying it is already connected to the store.
 - **Decision & justification:** `feat: add cart storage adapter` — "the commit describes what it
   adds."
 - **Concepts explained:** A commit subject summarizes the changes included in that commit.
-- **TODO:** Run `pnpm lint`, stage `cartStorage.ts` and `CHANGELOG.md`, review the staged diff, and
-  commit.
+- **TODO:** None.
+
+## 2026-12-26 — Connecting the persisted cart store
+
+- **Did:** Configured the Redux store with cart rehydration and a listener that persists changes to
+  `cartItems`, then connected the store to React through `Provider`. The student reports that
+  `pnpm build` and `pnpm lint` pass.
+- **Options considered:** One commit for the store configuration and Provider integration, or two
+  commits separating store configuration from React integration. Criteria: coherent commit scope
+  and clarity in the commit history. Keep the unfinished `useProducts.ts` work separate.
+- **Decision & justification:** Two commits — "the split reflects the scope of the work."
+- **Concepts explained:** The listener compares cart item arrays before and after actions; the
+  Provider makes the configured store available to the React app.
+- **TODO:** None.
+
+## 2026-12-26 — Naming the store integration commits
+
+- **Did:** Created the two planned commits: `259a141 feat: configure cart store with persistence`
+  and `a947952 feat: connect Redux store to React app`.
+- **Options considered:** `feat: configure cart store with persistence` /
+  `feat: connect Redux store to React app`, or `feat: add cart persistence` /
+  `feat: provide Redux store to React app`. Criteria:
+  accurately describe each commit's scope and distinguish store setup from React integration.
+- **Decision & justification:** `feat: configure cart store with persistence` followed by
+  `feat: connect Redux store to React app` — "They describe the changes clearly."
+- **Concepts explained:** Commit subjects should match each commit's files and purpose.
+- **TODO:** None.
+
+## 2026-12-26 — Naming the cart store decision-log commit
+
+- **Did:** Chose the subject for a documentation-only commit; the commit has not been created yet.
+- **Options considered:** `docs: update cart store decision log` or
+  `docs: sync changelog with cart store commits`. Criteria: describe the `CHANGELOG.md`-only
+  scope and the decision records being updated.
+- **Decision & justification:** `docs: update cart store decision log` — "because this commit
+  updates the cart store decision log."
+- **Concepts explained:** A `docs:` subject indicates a documentation-only change.
+- **TODO:** Restage the updated `CHANGELOG.md`, review the staged diff, and create the docs commit.

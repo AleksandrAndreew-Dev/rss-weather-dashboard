@@ -311,13 +311,38 @@
 
 ## 2026-12-26 — Grouping the router setup commits
 
-- **Did:** Chose to split the current route setup into a dependency commit and a route-skeleton
-  commit; neither has been created yet.
+- **Did:** Created `56ada67 chore: add React Router dependency` and
+  `a7bf1a2 feat: add app skeleton and routes`.
 - **Options considered:** One commit containing the dependency and all route files, or two
   commits separating the React Router dependency from the route skeleton. Criteria: coherent
   scope and whether each commit can be checked independently.
 - **Decision & justification:** Two commits — "to separate the dependency from the route skeleton."
 - **Concepts explained:** The first commit adds the library; the next uses it to implement routes.
-- **TODO:** Commit `package.json` and `pnpm-lock.yaml` as
-  `chore: add React Router dependency`, then commit route files and this log as
-  `feat: add nested shop routes`. Keep `src/features/products/useProducts.ts` out.
+- **TODO:** Push the two commits. Keep `src/features/products/useProducts.ts` out until its hook
+  implementation is ready.
+
+## 2026-12-26 — Choosing the App test scope
+
+- **Did:** Kept the App test as a smoke test for the shared layout and wrapped `App` in
+  `MemoryRouter`; `pnpm test` passes. Route navigation is not covered by this test yet.
+- **Options considered:** Render `App` with router context for the existing smoke assertion, or
+  test actual navigation between Catalog and Cart. Criteria: what behavior the test proves and
+  the setup needed. Reading: `docs/README.md` → Vitest / React Testing Library; `docs/router.md`
+  → Navigation.
+- **Decision & justification:** Keep the smoke-test scope for now — "for now, smoke test."
+- **Concepts explained:** `Link` needs router context; `MemoryRouter` supplies in-memory routing
+  without asserting browser URL behavior.
+- **TODO:** Add route-navigation coverage later if needed.
+
+## 2026-12-27 — Grouping and naming the App smoke-test commit
+
+- **Did:** Chose one commit for `src/App.test.tsx` and its related decision-log update.
+- **Options considered:** Commit the test and log together, or separate implementation and
+  documentation. Criteria: whether the log belongs with the change it records and how clearly the
+  commit history describes the work.
+- **Decision & justification:** One commit — Declined by student; no justification was provided.
+  Justification still owed.
+- **Concepts explained:** None.
+- **TODO:** Stage only `src/App.test.tsx` and `CHANGELOG.md`, review the staged diff, then commit as
+  `test: wrap App smoke test in MemoryRouter`. Keep `src/features/products/useProducts.ts`
+  unstaged.

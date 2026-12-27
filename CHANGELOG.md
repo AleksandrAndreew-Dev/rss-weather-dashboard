@@ -336,13 +336,95 @@
 
 ## 2026-12-27 — Grouping and naming the App smoke-test commit
 
-- **Did:** Chose one commit for `src/App.test.tsx` and its related decision-log update.
+- **Did:** Committed `src/App.test.tsx` and its related decision-log update as
+  `55fe056 test: wrap App smoke test in MemoryRouter`.
 - **Options considered:** Commit the test and log together, or separate implementation and
   documentation. Criteria: whether the log belongs with the change it records and how clearly the
   commit history describes the work.
 - **Decision & justification:** One commit — Declined by student; no justification was provided.
   Justification still owed.
 - **Concepts explained:** None.
-- **TODO:** Stage only `src/App.test.tsx` and `CHANGELOG.md`, review the staged diff, then commit as
-  `test: wrap App smoke test in MemoryRouter`. Keep `src/features/products/useProducts.ts`
-  unstaged.
+- **TODO:** Finish the product-fetching hook in `src/features/products/useProducts.ts`; keep it
+  separate from the completed test commit.
+
+## 2026-12-27 — Choosing the products hook return shape
+
+- **Did:** Implemented `getProducts()` with an HTTP status check and added hook state for products,
+  loading, and errors. `useProducts()` now returns those values as an object. `pnpm build` and
+  `pnpm lint` pass.
+- **Options considered:** Return an object with named fields or a positional tuple. Criteria:
+  readability at the call site and ease of selecting individual values.
+- **Decision & justification:** Object — "it is more readable and easier to use."
+- **Concepts explained:** Named object properties make each returned value self-describing at the
+  call site.
+- **TODO:** Connect the hook to `Catalog` and consider runtime validation for the API JSON shape.
+
+## 2026-12-27 — Choosing how product retry triggers loading
+
+- **Did:** Implemented the retry counter to retrigger the product-loading effect. The initial
+  implementation triggered an extra-dependency lint warning until the counter was used as an
+  attempt identifier.
+- **Options considered:** Memoize a reusable loader with `useCallback` and make the effect depend
+  on it, or keep the loader inside the effect and depend on a retry counter. Criteria: whether an
+  extra callback is needed, effect dependencies, and how clearly a retry causes a new request.
+  Reading: React docs for `useEffect` and `useCallback`.
+- **Decision & justification:** Use a retry counter — "it's simpler because I don't need to wrap
+  the function in `useCallback` or track its reference."
+- **Concepts explained:** Changing a state value in an effect's dependency list causes the effect
+  to run again; the initial render also runs the effect.
+- **TODO:** Connect the returned retry function to the Catalog UI.
+
+## 2026-12-27 — Refining retry counter usage
+
+- **Did:** Used the retry count as a request-generation identifier so outdated responses can be
+  ignored.
+- **Options considered:** Use a memoized loader callback, or use the retry count as a meaningful
+  request generation and guard state updates against stale responses. Criteria: effect dependency
+  lint, implementation complexity, and handling overlapping requests. Reading: React docs for
+  `useEffect`, `useCallback`, and the `exhaustive-deps` lint.
+- **Decision & justification:** Generation counter — "when loading logic stays in the effect with
+  generation/cancellation, it's easier to discard a late response after quick retry clicks."
+- **Concepts explained:** Async responses can resolve out of order; only the latest request
+  generation should update visible state.
+- **TODO:** Exercise overlapping requests through focused tests after deciding the hook testing
+  approach.
+
+## 2026-12-27 — Choosing request cancellation
+
+- **Did:** Connected `AbortController.signal` to `fetch`, returned effect cleanup to abort the
+  request, invalidated inactive effect runs, exposed retry, and normalized non-Error rejection
+  reasons before storing them. `pnpm build` and `pnpm lint` pass.
+- **Options considered:** Keep only the generation guard, which ignores stale results but lets
+  requests finish, or also cancel obsolete requests and clean them up when the effect reruns or
+  unmounts. Criteria: implementation complexity, unnecessary network/server work, and effect
+  cleanup. Reading: MDN `AbortController` and React `useEffect` documentation.
+- **Decision & justification:** Use both — "the cleanup is a little more complex, but avoids
+  unnecessary traffic/server work and provides proper effect cleanup."
+- **Concepts explained:** A generation guard prevents stale state updates; aborting asks fetch to
+  stop the underlying request. They solve related but distinct problems.
+- **TODO:** Connect the hook to `Catalog`, add loading/error/retry UI, and consider runtime
+  validation for API JSON.
+
+## 2026-12-27 — Grouping the product-fetching hook commit
+
+- **Did:** Chose one commit containing `src/features/products/useProducts.ts` and its related
+  `CHANGELOG.md` updates; the commit has not been created yet.
+- **Options considered:** Commit the hook and decision log together, or split the code and docs
+  into separate commits. Criteria: coherence of the change and keeping the implementation with
+  the record of its decisions.
+- **Decision & justification:** One combined commit — "for cohesion."
+- **Concepts explained:** None.
+- **TODO:** Stage only the hook and `CHANGELOG.md`, inspect the staged diff, and commit. Keep the
+  next Catalog integration as a separate step.
+
+## 2026-12-27 — Naming the product-fetching hook commit
+
+- **Did:** Chose the subject for the planned hook commit; it has not been created yet.
+- **Options considered:** `feat: add product fetching hook` or
+  `feat: add cancellable product fetching`. Criteria: describe the overall change or emphasize
+  its cancellation/retry behavior.
+- **Decision & justification:** `feat: add product fetching hook` — "product fetching hook."
+- **Concepts explained:** A concise subject can name the feature without listing every internal
+  behavior.
+- **TODO:** Stage the hook and updated decision log, verify the staged files, and commit with the
+  selected subject.

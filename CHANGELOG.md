@@ -483,5 +483,57 @@
   commit history clarity.
 - **Decision & justification:** Commit this step separately — "последовательно комитим."
 - **Concepts explained:** None.
-- **TODO:** Implement the shared cart summary. Theme/Context rationale and testing/E2E strategy
-  remain unresolved because those decisions were not reached in this step.
+- **TODO:** Theme/Context rationale and testing/E2E strategy remain unresolved because those
+  decisions were not reached in this step.
+
+## 2026-12-28 — Defining the cart summary count
+
+- **Did:** Implemented the shared header summary using the number of cart positions and the
+  quantity-weighted price total. `pnpm build`, `pnpm lint`, `pnpm format`, and `pnpm test` pass.
+- **Options considered:** Count distinct product positions or sum quantities into total units.
+  Criteria: what the count communicates and how it changes when quantity changes. Reading:
+  `docs/TASK.md` → Feature 4.
+- **Decision & justification:** Count distinct product positions — "более информативно."
+- **Concepts explained:** A cart may contain several different product positions, each with a
+  quantity; counting positions differs from summing all units.
+- **TODO:** None.
+
+## 2026-12-28 — Choosing the App test store setup
+
+- **Did:** Chose a separate test store and reusable custom render wrapper for Redux-connected
+  component tests, connected it to the App smoke test, and verified the test passes.
+- **Options considered:** Wrap with the production store, or create a test-specific store and
+  wrapper. Criteria: test isolation, localStorage side effects, and reusing the wrapper. Reading:
+  `docs/README.md` → Vitest/RTL and `docs/state-management.md` → testing.
+- **Decision & justification:** Use a test-specific store and `renderWithProviders` — the student
+  chose this as the standard Redux Toolkit component-testing pattern to avoid global singleton
+  state and hidden test interactions.
+- **Concepts explained:** A test wrapper provides the Redux context expected by `useSelector`;
+  a test store isolates component rendering from the production singleton.
+- **TODO:** None.
+
+## 2026-12-28 — Keeping reusable preloaded test state
+
+- **Did:** Retained `preloadedState` support using a combined root reducer in the reusable test
+  store. `pnpm build` and `pnpm test` pass.
+- **Options considered:** Simplify the helper to use only initial state, or keep it reusable for
+  tests that need a populated cart. Criteria: avoid postponing the same work and align Redux
+  reducer/preloaded-state types. Reading: `docs/state-management.md` → testing and Redux Toolkit
+  store testing documentation.
+- **Decision & justification:** Keep reusable preloaded state — the student noted that removing
+  it only postpones the work and that `configureStore` needs the reducer/preload types aligned.
+- **Concepts explained:** A combined root reducer carries the root state shape and its preload
+  type as one reducer contract.
+- **TODO:** None.
+
+## 2026-12-28 — Grouping the header summary commit
+
+- **Did:** Chose to commit the header summary, reusable test wrapper, and App smoke-test update
+  together after validation.
+- **Options considered:** Commit this completed step now and test summary values next, or first add
+  a focused assertion for the cart count and total. Criteria: sequential commits versus broader
+  behavior coverage before committing.
+- **Decision & justification:** Commit the current step separately — "поэтапно."
+- **Concepts explained:** None.
+- **TODO:** Add focused App summary assertions; theme/Context rationale and E2E scope remain
+  unresolved because those decisions were not reached in this step.

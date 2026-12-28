@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { App } from './App';
 import { MemoryRouter } from 'react-router';
+import { renderWithProviders } from './test/utils/test-utils';
 
 describe('App', () => {
   it('renders the starting heading', () => {
-    render(
+    renderWithProviders(
       <MemoryRouter>
         <App />
       </MemoryRouter>,

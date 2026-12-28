@@ -535,5 +535,17 @@
   behavior coverage before committing.
 - **Decision & justification:** Commit the current step separately — "поэтапно."
 - **Concepts explained:** None.
-- **TODO:** Add focused App summary assertions; theme/Context rationale and E2E scope remain
-  unresolved because those decisions were not reached in this step.
+- **TODO:** Theme/Context rationale and E2E scope remain unresolved because those decisions were
+  not reached in this step.
+
+## 2026-12-28 — Testing the cart summary
+
+- **Did:** Added an App test with a preloaded cart; it checks the heading, two distinct cart
+  positions, and the quantity-weighted total of 50. `pnpm test`, `pnpm build`, `pnpm lint`, and
+  `pnpm format` pass.
+- **Options considered:** Commit this focused test separately or wait to combine it with a later
+  step. Criteria: sequential commit history and independent verification.
+- **Decision & justification:** Commit the test separately — "поэтапно."
+- **Concepts explained:** Preloaded test state lets the component test verify a derived summary
+  without dispatching cart actions.
+- **TODO:** Add focused cart tests; theme/Context rationale and E2E scope remain unresolved.

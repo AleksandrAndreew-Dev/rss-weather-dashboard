@@ -350,14 +350,15 @@
 ## 2026-12-27 — Choosing the products hook return shape
 
 - **Did:** Implemented `getProducts()` with an HTTP status check and added hook state for products,
-  loading, and errors. `useProducts()` now returns those values as an object. `pnpm build` and
+  loading, and errors. `useProducts()` returns those values as an object and is connected to
+  `Catalog`, which renders loading, error/retry, and product-list states. `pnpm build` and
   `pnpm lint` pass.
 - **Options considered:** Return an object with named fields or a positional tuple. Criteria:
   readability at the call site and ease of selecting individual values.
 - **Decision & justification:** Object — "it is more readable and easier to use."
 - **Concepts explained:** Named object properties make each returned value self-describing at the
   call site.
-- **TODO:** Connect the hook to `Catalog` and consider runtime validation for the API JSON shape.
+- **TODO:** Consider runtime validation for the API JSON shape.
 
 ## 2026-12-27 — Choosing how product retry triggers loading
 
@@ -372,7 +373,7 @@
   the function in `useCallback` or track its reference."
 - **Concepts explained:** Changing a state value in an effect's dependency list causes the effect
   to run again; the initial render also runs the effect.
-- **TODO:** Connect the returned retry function to the Catalog UI.
+- **TODO:** None.
 
 ## 2026-12-27 — Refining retry counter usage
 
@@ -402,29 +403,38 @@
   unnecessary traffic/server work and provides proper effect cleanup."
 - **Concepts explained:** A generation guard prevents stale state updates; aborting asks fetch to
   stop the underlying request. They solve related but distinct problems.
-- **TODO:** Connect the hook to `Catalog`, add loading/error/retry UI, and consider runtime
-  validation for API JSON.
+- **TODO:** Consider runtime validation for API JSON; implement cart actions and the shared cart
+  summary.
 
 ## 2026-12-27 — Grouping the product-fetching hook commit
 
-- **Did:** Chose one commit containing `src/features/products/useProducts.ts` and its related
-  `CHANGELOG.md` updates; the commit has not been created yet.
+- **Did:** Committed `src/features/products/useProducts.ts` with its related `CHANGELOG.md`
+  updates as `348b734 feat: add product fetching hook`.
 - **Options considered:** Commit the hook and decision log together, or split the code and docs
   into separate commits. Criteria: coherence of the change and keeping the implementation with
   the record of its decisions.
 - **Decision & justification:** One combined commit — "for cohesion."
 - **Concepts explained:** None.
-- **TODO:** Stage only the hook and `CHANGELOG.md`, inspect the staged diff, and commit. Keep the
-  next Catalog integration as a separate step.
+- **TODO:** Continue with cart interactions as a separate step.
 
 ## 2026-12-27 — Naming the product-fetching hook commit
 
-- **Did:** Chose the subject for the planned hook commit; it has not been created yet.
+- **Did:** Created the hook commit with the chosen subject:
+  `348b734 feat: add product fetching hook`.
 - **Options considered:** `feat: add product fetching hook` or
   `feat: add cancellable product fetching`. Criteria: describe the overall change or emphasize
   its cancellation/retry behavior.
 - **Decision & justification:** `feat: add product fetching hook` — "product fetching hook."
 - **Concepts explained:** A concise subject can name the feature without listing every internal
   behavior.
-- **TODO:** Stage the hook and updated decision log, verify the staged files, and commit with the
-  selected subject.
+- **TODO:** None.
+
+## 2026-12-28 — Committing the Catalog integration
+
+- **Did:** Validated the current changes with `pnpm build` and `pnpm lint`; both passed.
+- **Options considered:** Commit the Catalog integration and its changelog update separately, or
+  wait and bundle them with the next cart step. Criteria: change cohesion, ease of verification,
+  and commit history clarity.
+- **Decision & justification:** Commit separately after validation — "соблюдаем последовательность."
+- **Concepts explained:** None.
+- **TODO:** None.

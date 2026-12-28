@@ -25,8 +25,8 @@ const cartSlice = createSlice({
         ];
       }
     },
-    removeProduct(state, action: PayloadAction<Product>) {
-      state.cartItems = state.cartItems.filter(({ id }) => id !== action.payload.id);
+    removeProduct(state, action: PayloadAction<number>) {
+      state.cartItems = state.cartItems.filter(({ id }) => id !== action.payload);
     },
     incrementProductQuantity(state, action: PayloadAction<{ product: CartItem }>) {
       const product = state.cartItems.filter(({ id }) => id === action.payload.product.id)[0];

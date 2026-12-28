@@ -438,3 +438,50 @@
 - **Decision & justification:** Commit separately after validation — "соблюдаем последовательность."
 - **Concepts explained:** None.
 - **TODO:** None.
+
+## 2026-12-28 — Choosing the removeProduct payload
+
+- **Did:** Chose to have `removeProduct` receive a product ID; implementation is pending.
+- **Options considered:** Pass only the ID or pass the full `CartItem`. Criteria: which data the
+  reducer needs and clarity of the action contract. Reading: `docs/state-management.md` →
+  Redux Toolkit guide.
+- **Decision & justification:** Pass only the ID — "удаление конкретного продукта по id."
+- **Concepts explained:** The remove reducer identifies a cart entry by its ID; passing a whole
+  item is another possible payload contract.
+- **TODO:** Add focused cart tests after deciding the testing strategy.
+
+## 2026-12-28 — Keeping quantity reducer payloads
+
+- **Did:** Kept the existing increment/decrement reducer signatures and wired the cart handlers
+  with their `{ product: CartItem }` payload shape. `pnpm build` and `pnpm lint` pass.
+- **Options considered:** Keep the existing object payload or change both reducers to accept only
+  an ID. Criteria: match the current reducer contract or simplify the payload; the student chose
+  to avoid changing the reducers. Reading: `docs/state-management.md` → Redux Toolkit guide.
+- **Decision & justification:** Keep the existing reducer signatures — "чтобы не менять reducers".
+- **Concepts explained:** The action creator's expected payload shape determines what the caller
+  must pass.
+- **TODO:** None.
+
+## 2026-12-28 — Confirming the ID payload for removal
+
+- **Did:** Updated `removeProduct` to accept an ID and aligned the cart caller with it.
+  `pnpm build`, `pnpm lint`, `pnpm test`, and `pnpm format` pass.
+- **Options considered:** Keep the reducer unchanged and obtain a full `Product` in `Cart`, or
+  change the reducer to accept the ID already available in `CartItem`. Criteria: catalog/network
+  dependency and the data the cart actually holds. Reading: `docs/state-management.md` →
+  store shape / Redux Toolkit.
+- **Decision & justification:** Accept an ID — "корзина не содержит все поля."
+- **Concepts explained:** `CartItem` is a snapshot with fewer fields than `Product`; it cannot
+  satisfy the full `Product` type without obtaining missing data.
+- **TODO:** None.
+
+## 2026-12-28 — Grouping the cart interaction commit
+
+- **Did:** Chose to validate and commit the catalog add-to-cart and cart-page interactions together.
+- **Options considered:** Commit the current self-contained interaction step now, or wait and
+  include the shared header summary. Criteria: sequential progress, independent verification, and
+  commit history clarity.
+- **Decision & justification:** Commit this step separately — "последовательно комитим."
+- **Concepts explained:** None.
+- **TODO:** Implement the shared cart summary. Theme/Context rationale and testing/E2E strategy
+  remain unresolved because those decisions were not reached in this step.

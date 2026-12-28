@@ -1,20 +1,25 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to build the
- * whole Mini-shop here — read docs/TASK.md, plan the approach with your assistant, and
- * build it in small, understood steps. Replace this component as you go, and
- * record each decision in CHANGELOG.md.
- */
+import { Link, Outlet } from 'react-router';
+import { useSelector } from 'react-redux';
+import type { RootState } from './store';
 export function App() {
+  const cartItems = useSelector((state: RootState) => state.cart.cartItems);
+  const totalItems = cartItems.length;
+  const totalPrice = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
   return (
-    <main>
+    <>
       <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+      <header>
+        <nav>
+          <Link to="/">Catalog</Link>
+          <Link to="/cart">
+            Cart | In Cart: {totalItems} Total: {totalPrice}
+          </Link>
+        </nav>
+      </header>
+      <main>
+        <Outlet />
+      </main>
+    </>
   );
 }

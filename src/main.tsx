@@ -14,7 +14,14 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Routes, Route } from 'react-router';
+
 import { App } from './App.tsx';
+import { Provider } from 'react-redux';
+import store from './store.ts';
+
+import Catalog from './components/Catalog.tsx';
+import Cart from './components/Cart.tsx';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -23,6 +30,15 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<App />}>
+            <Route index element={<Catalog />}></Route>
+            <Route path="/cart" element={<Cart />}></Route>
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </Provider>
   </StrictMode>,
 );

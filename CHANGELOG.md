@@ -435,7 +435,7 @@
 - **Options considered:** Commit the Catalog integration and its changelog update separately, or
   wait and bundle them with the next cart step. Criteria: change cohesion, ease of verification,
   and commit history clarity.
-- **Decision & justification:** Commit separately after validation — "соблюдаем последовательность."
+- **Decision & justification:** Commit separately after validation — "to keep things sequential."
 - **Concepts explained:** None.
 - **TODO:** None.
 
@@ -445,7 +445,7 @@
 - **Options considered:** Pass only the ID or pass the full `CartItem`. Criteria: which data the
   reducer needs and clarity of the action contract. Reading: `docs/state-management.md` →
   Redux Toolkit guide.
-- **Decision & justification:** Pass only the ID — "удаление конкретного продукта по id."
+- **Decision & justification:** Pass only the ID — "removing the specific product by ID."
 - **Concepts explained:** The remove reducer identifies a cart entry by its ID; passing a whole
   item is another possible payload contract.
 - **TODO:** Add focused cart tests after deciding the testing strategy.
@@ -457,7 +457,7 @@
 - **Options considered:** Keep the existing object payload or change both reducers to accept only
   an ID. Criteria: match the current reducer contract or simplify the payload; the student chose
   to avoid changing the reducers. Reading: `docs/state-management.md` → Redux Toolkit guide.
-- **Decision & justification:** Keep the existing reducer signatures — "чтобы не менять reducers".
+- **Decision & justification:** Keep the existing reducer signatures — "so I don't have to change the reducers."
 - **Concepts explained:** The action creator's expected payload shape determines what the caller
   must pass.
 - **TODO:** None.
@@ -470,7 +470,7 @@
   change the reducer to accept the ID already available in `CartItem`. Criteria: catalog/network
   dependency and the data the cart actually holds. Reading: `docs/state-management.md` →
   store shape / Redux Toolkit.
-- **Decision & justification:** Accept an ID — "корзина не содержит все поля."
+- **Decision & justification:** Accept an ID — "the cart does not contain all the fields."
 - **Concepts explained:** `CartItem` is a snapshot with fewer fields than `Product`; it cannot
   satisfy the full `Product` type without obtaining missing data.
 - **TODO:** None.
@@ -481,7 +481,7 @@
 - **Options considered:** Commit the current self-contained interaction step now, or wait and
   include the shared header summary. Criteria: sequential progress, independent verification, and
   commit history clarity.
-- **Decision & justification:** Commit this step separately — "последовательно комитим."
+- **Decision & justification:** Commit this step separately — "we're committing sequentially."
 - **Concepts explained:** None.
 - **TODO:** Theme/Context rationale and testing/E2E strategy remain unresolved because those
   decisions were not reached in this step.
@@ -493,7 +493,7 @@
 - **Options considered:** Count distinct product positions or sum quantities into total units.
   Criteria: what the count communicates and how it changes when quantity changes. Reading:
   `docs/TASK.md` → Feature 4.
-- **Decision & justification:** Count distinct product positions — "более информативно."
+- **Decision & justification:** Count distinct product positions — "more informative."
 - **Concepts explained:** A cart may contain several different product positions, each with a
   quantity; counting positions differs from summing all units.
 - **TODO:** None.
@@ -533,7 +533,7 @@
 - **Options considered:** Commit this completed step now and test summary values next, or first add
   a focused assertion for the cart count and total. Criteria: sequential commits versus broader
   behavior coverage before committing.
-- **Decision & justification:** Commit the current step separately — "поэтапно."
+- **Decision & justification:** Commit the current step separately — "step by step."
 - **Concepts explained:** None.
 - **TODO:** Theme/Context rationale and E2E scope remain unresolved because those decisions were
   not reached in this step.
@@ -545,7 +545,38 @@
   `pnpm format` pass.
 - **Options considered:** Commit this focused test separately or wait to combine it with a later
   step. Criteria: sequential commit history and independent verification.
-- **Decision & justification:** Commit the test separately — "поэтапно."
+- **Decision & justification:** Commit the test separately — "step by step."
 - **Concepts explained:** Preloaded test state lets the component test verify a derived summary
   without dispatching cart actions.
 - **TODO:** Add focused cart tests; theme/Context rationale and E2E scope remain unresolved.
+
+## 2026-12-28 — PR partial-point allocation
+
+- **Did:** Reviewed PR #3 against the task checklist, set Feature 8 and 9 self-assessment points
+  to zero, and updated the PR description with the current checklist and raw score.
+- **Options considered:** Claim partial credit for work present, or award zero where the required
+  minimum is not met. Criteria: required test coverage and required user-journey scenarios.
+- **Decision & justification:** Set Feature 8 to 0/10 and Feature 9 to 0/15 — "put 0 where the
+  minimum is not met." The student leaves penalty application to the reviewer — "the reviewer
+  assigns penalties."
+- **Concepts explained:** One App test verifies the heading and cart summary; store/action/theme
+  tests and required Playwright journeys are missing. Measured statement coverage is 40.62%.
+- **TODO:** Add the screenshot and deployment URL when available.
+
+## 2026-12-28 — Translating the changelog to English
+
+- **Did:** Translated the existing Russian phrases and quotations in this log into English.
+- **Options considered:** Translate only new entries or translate the full log. Criteria: keep
+  the log consistently in English or preserve earlier quoted wording in its original language.
+- **Decision & justification:** Translate the full log — keep the decision history in English.
+- **Concepts explained:** None.
+- **TODO:** None.
+
+## 2026-12-28 — Publishing the English changelog
+
+- **Did:** Chose to commit and push the English changelog translation so it is included in PR #3.
+- **Options considered:** Keep the translation local or publish it to the PR branch. Criteria:
+  whether the requested English log should be part of the submitted work.
+- **Decision & justification:** Commit and push the translation — "to complete the PR."
+- **Concepts explained:** None.
+- **TODO:** None.
